@@ -63,7 +63,28 @@ bool UGameplayAbility::CommitAbility(UAbilitySystemComponent* pASC)
 
 bool UGameplayAbility::ActivateAbility(UAbilitySystemComponent* ASC)
 {
-    return ActivateAbility(ASC, INDEX_NONE);
+    if (!ASC)
+    {
+        return false;
+    }
+
+    const int32 CandidateIndex = ASC->m_ActivatingSpecIndex;
+    const bool bHasSpec = ASC->m_GrantedAbilities.IsValidIndex(CandidateIndex) && ASC->m_GrantedAbilities[CandidateIndex].m_pAbility == this;
+
+    if (!CanActivate(ASC) || !CommitAbility(ASC))
+    {
+        return false;
+    }
+
+    if (bHasSpec)
+    {
+        if (!ASC->m_GrantedAbilities.IsValidIndex(CandidateIndex) || ASC->m_GrantedAbilities[CandidateIndex].m_pAbility != this)
+        {
+            return false;
+        }
+
+        ASC->m_GrantedAbilities[CandidateIndex].m_bIsActive = true;
+    }
 }
 
 void UGameplayAbility::EndAbility(UAbilitySystemComponent* ASC)
@@ -83,26 +104,4 @@ void UGameplayAbility::EndAbility(UAbilitySystemComponent* ASC)
 void UGameplayAbility::OnActivateAbility(UAbilitySystemComponent* ASC)
 {
     (void)ASC;
-}
-
-bool UGameplayAbility::ActivateAbility(UAbilitySystemComponent* pASC, int32 SpecIndex)
-{
-    if (!pASC || !CanActivate(pASC) || !CommitAbility(pASC))
-    {
-        return false;
-    }
-
-    if (SpecIndex != INDEX_NONE)
-    {
-        if (SpecIndex < 0 || SpecIndex >= pASC->m_GrantedAbilities.Num() || pASC->m_GrantedAbilities[SpecIndex].m_pAbility != this)
-        {
-            return false;
-        }
-
-        pASC->m_GrantedAbilities[SpecIndex].m_bIsActive = true;
-    }
-
-    OnActivateAbility(pASC);
-
-    return true;
 }

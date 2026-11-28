@@ -30,20 +30,7 @@ bool FPhysicsWorld::IsBlocker(const UBoxCollision& Box, const UPrimitiveComponen
 
 void FPhysicsWorld::Translate(UBoxCollision& Box, const FVector2D& Delta)
 {
-	if (Box.GetAttachParent())
-	{
-		// 시뮬레이션에 등록한 부착 박스는 캐릭터 루트의 월드 위치를 따라간다.
-		if (ACharacter* Character = Cast<ACharacter>(Box.GetOwner()))
-		{
-			Character->SetLocation(Character->GetLocation() + Delta);
-		}
-
-		return;
-	}
-
-	FTransform2D Transform = Box.GetRelativeTransform();
-	Transform.m_Location += Delta;
-	Box.SetRelativeTransform(Transform);
+	Box.GetOwnerAttachmentRoot().AddWorldOffset(Delta);
 }
 
 FPhysicsWorld::FPhysicsWorld(UWorld& World) : m_World(World)
@@ -637,6 +624,8 @@ void FPhysicsWorld::Tick(float DeltaTime)
 #ifdef _DEBUG
 	TArray<const UClimbableComponent*> Climbables;
 
+	TArray<uint64> EndedOverlaps;
+
 	for (const UPrimitiveComponent* Primitive : Primitives)
 	{
 		if (const UClimbableComponent* Climbable = Cast<UClimbableComponent>(Primitive))
@@ -655,7 +644,7 @@ void FPhysicsWorld::Tick(float DeltaTime)
 	}
 
 	// 스폰이나 외부 위치 변경으로 이미 겹친 상태도 첫 시뮬레이션 전에 기록한다.
-	UpdateDebugClimbOverlaps(Bodies, Climbables);
+	UpdateDebugClimbOverlaps(Bodies, Climbables, EndedOverlaps);
 #endif
 
 	// 경과 시간을 버리지 않으면서 서브스텝 횟수를 제한한다.
@@ -702,7 +691,7 @@ void FPhysicsWorld::Tick(float DeltaTime)
 
 #ifdef _DEBUG
 		// 서브스텝 중 진입했다가 빠져나오는 경우도 관찰한다.
-		UpdateDebugClimbOverlaps(Bodies, Climbables);
+		UpdateDebugClimbOverlaps(Bodies, Climbables, EndedOverlaps);
 #endif
 	}
 }
@@ -714,8 +703,8 @@ void FPhysicsWorld::ConstrainCharacterToBounds(ACharacter& Character, const FRec
 		return;
 	}
 
-	const FVector2D Location = Character.GetLocation();
-	const UBoxCollision* Box = Character.GetMovementCollision();
+	UBoxCollision* Box = Character.GetMovementCollision();
+	const FVector2D Location = Box ? Box->GetWorldTransform().m_Location : Character.GetLocation();
 
 	const FRect Current = Box ? Box->GetWorldBounds() : FRect(Location, Location);
 
@@ -731,7 +720,19 @@ void FPhysicsWorld::ConstrainCharacterToBounds(ACharacter& Character, const FRec
 
 	const FVector2D Offset = Clamped - Location;
 
-	Character.SetLocation(Clamped);
+	if (Offset.m_X != 0.0f || Offset.m_Y != 0.0f)
+	{
+		if (Box)
+		{
+			Translate(*Box, Offset);
+		}
+
+		else
+		{
+			Character.SetLocation(Clamped);
+		}
+	}
+
 
 	URigidbody* Body = Character.GetComponent<URigidbody>();
 	if (!Body)
@@ -1416,7 +1417,7 @@ void FPhysicsWorld::DrawDebug(FDebugDraw& DebugDraw, const FCamera2D& Camera) co
 	}
 }
 
-void FPhysicsWorld::UpdateDebugClimbOverlaps(const TArray<FBodyCollision>& Bodies, const TArray<const UClimbableComponent*>& Climbables)
+void FPhysicsWorld::UpdateDebugClimbOverlaps(const TArray<FBodyCollision>& Bodies, const TArray<const UClimbableComponent*>& Climbables, TArray<uint64>& EndedOverlaps)
 {
 	for (auto& Entry : m_DebugClimbOverlaps)
 	{
@@ -1467,7 +1468,7 @@ void FPhysicsWorld::UpdateDebugClimbOverlaps(const TArray<FBodyCollision>& Bodie
 		}
 	}
 
-	TArray<uint64> EndedOverlaps;
+	EndedOverlaps.Reset();
 
 	for (const auto& Entry : m_DebugClimbOverlaps)
 	{

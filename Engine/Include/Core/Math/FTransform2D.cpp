@@ -38,6 +38,16 @@ FVector2D FTransform2D::TransformDirection(FVector2D Dir) const
 	return FVector2D(SX * C - SY * S, SX * S + SY * C);
 }
 
+FVector2D FTransform2D::InverseTransformDirection(FVector2D Dir) const
+{
+	const float C = FMath::Cos(m_Rotation);
+	const float S = FMath::Sin(m_Rotation);
+	const float X = Dir.m_X * C + Dir.m_Y * S;
+	const float Y = -Dir.m_X * S + Dir.m_Y * C;
+
+	return FVector2D(FMath::Abs(m_Scale.m_X) > FMath::SMALL_NUMBER ? X / m_Scale.m_X : 0.0f, FMath::Abs(m_Scale.m_Y) > FMath::SMALL_NUMBER ? Y / m_Scale.m_Y : 0.0f);
+}
+
 FTransform2D FTransform2D::Inverse() const
 {
 	FTransform2D Inv;

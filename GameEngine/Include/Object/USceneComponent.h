@@ -22,6 +22,10 @@ public:
 
     FTransform2D GetWorldTransform() const;
 
+    void AddWorldOffset(const FVector2D& Delta);
+
+    USceneComponent& GetOwnerAttachmentRoot();
+
     void SetAttachParent(USceneComponent* Parent);
 
     USceneComponent* GetAttachParent() const 

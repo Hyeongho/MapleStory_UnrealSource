@@ -18,6 +18,7 @@ public:
 	FVector2D TransformPoint(FVector2D Point) const;
 	// 스케일 → 회전만 적용 (이동 없음)
 	FVector2D TransformDirection(FVector2D Dir) const;
+	FVector2D InverseTransformDirection(FVector2D Dir) const;
 
 	FTransform2D Inverse() const;
 

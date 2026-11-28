@@ -61,6 +61,7 @@ private:
     TArray<FActiveGameplayEffect> m_ActiveEffects;
     TArray<const UGameplayEffect*> m_PendingCooldowns;
     TArray<FGameplayAbilitySpec> m_GrantedAbilities;
+    int32 m_ActivatingSpecIndex = INDEX_NONE;
     FGameplayTagContainer m_ActiveTags;
 
     void ApplyModifiersToBase(const TArray<FGameplayEffectModifier>& Mods, int32 Stacks = 1);
