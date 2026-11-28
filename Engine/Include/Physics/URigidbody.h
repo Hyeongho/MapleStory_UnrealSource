@@ -6,8 +6,7 @@
 class FPhysicsWorld;
 
 // 속도와 중력 상태를 보관하며 UWorld의 물리 단계에서 갱신한다.
-// 소유 액터의 첫 번째 UBoxCollision을 이동시킨다. 해당 Box에는 부모가 없어야 하며,
-// 시각 컴포넌트를 Box에 부착하면 물리 위치를 따라간다.
+// 캐릭터는 지정된 이동용 Box를 사용한다. 일반 액터는 부모 없는 첫 번째 Box를 사용한다.
 // 액터당 하나의 강체/Box를 시뮬레이션하며 동적 강체끼리의 충돌 반응은 아직 지원하지 않는다.
 class URigidbody : public UActorComponent
 {

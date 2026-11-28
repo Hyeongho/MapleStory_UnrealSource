@@ -62,6 +62,8 @@ public:
 	void SetAttackSound(const TSharedPtr<USoundWave>& Sound);
 
 protected:
+	virtual bool CanAcceptMovementInput() const override;
+
 	// 게임 캐릭터를 확장할 때 아바타 액션을 추가로 등록할 수 있다.
 	bool RegisterAvatarState(FDXDevice& Device, const char* WzPath, const char* LoadoutSpec, FName StateName, const char* ActionName, bool bLoop = true, UAnimNotify* pNotify = nullptr, int32 NotifyFrameIndex = 0);
 

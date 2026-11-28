@@ -5,6 +5,7 @@
 
 #ifdef _DEBUG
 #include "Core/Math/FRect.h"
+#include "Core/Containers/TMap.h"
 #endif
 
 class UWorld;
@@ -60,9 +61,6 @@ public:
 
 	// Debug 화면에 실제 충돌 도형과 접촉 상태를 그린다. 빨강은 접촉, 초록은 비접촉이다.
 	void DrawDebug(FDebugDraw& DebugDraw, const FCamera2D& Camera) const;
-
-	// 실제 겹침의 진입·이탈만 기록한다. 입력과 오르기 상태에는 영향을 주지 않는다.
-	void UpdateDebugClimbOverlaps(const TArray<UPrimitiveComponent*>& Primitives);
 #endif
 
 private:
@@ -91,8 +89,20 @@ private:
 	bool TryExitClimbable(URigidbody& Body, UBoxCollision& Box, const UClimbableComponent& Climbable, const TArray<UPrimitiveComponent*>& Primitives);
 
 	// 도형 수집 / 개별 강체 시뮬레이션
+	struct FBodyCollision
+	{
+		URigidbody* m_pBody;
+		UBoxCollision* m_pBox;
+		ACharacter* m_pCharacter;
+	};
+
 	void GatherPrimitives(TArray<UPrimitiveComponent*>& Out) const;
 	void SimulateBody(URigidbody& Body, UBoxCollision& Box, float DeltaTime, const TArray<UPrimitiveComponent*>& Primitives);
+
+#ifdef _DEBUG
+	// 실제 겹침의 진입·이탈만 기록한다. 입력과 오르기 상태에는 영향을 주지 않는다.
+	void UpdateDebugClimbOverlaps(const TArray<FBodyCollision>& Bodies, const TArray<const UClimbableComponent*>& Climbables);
+#endif
 
 private:
 	// 소유 월드 참조
@@ -130,11 +140,12 @@ private:
 	{
 		uint32 m_BodyActorId = 0;
 		uint32 m_ClimbableActorId = 0;
+		uint32 m_ClimbableComponentId = 0;
 		int32 m_ClimbableId = INDEX_NONE;
 		bool m_bIsLadder = true;
 		bool m_bSeen = false;
 	};
 
-	TArray<FDebugClimbOverlap> m_DebugClimbOverlaps;
+	TMap<uint64, FDebugClimbOverlap> m_DebugClimbOverlaps;
 #endif
 };

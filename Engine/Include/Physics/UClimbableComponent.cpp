@@ -3,6 +3,12 @@
 
 UClimbableComponent::UClimbableComponent()
 {
+#ifdef _DEBUG
+	// 같은 액터에 있는 영역도 배치 번호와 무관하게 각각 식별한다.
+	static uint32 NextDebugOverlapId = 1;
+	m_DebugOverlapId = NextDebugOverlapId++;
+#endif
+
 	SetBoxExtent(FVector2D(6.0f, 32.0f));
 	SetCollisionObjectType(ECollisionChannel::Trigger);
 	SetCollisionMask(CollisionChannelMask(ECollisionChannel::Player));
@@ -39,3 +45,10 @@ bool UClimbableComponent::CanExitAtTop() const
 {
 	return m_bCanExitAtTop;
 }
+
+#ifdef _DEBUG
+uint32 UClimbableComponent::GetDebugOverlapId() const
+{
+	return m_DebugOverlapId;
+}
+#endif

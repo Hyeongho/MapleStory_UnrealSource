@@ -37,6 +37,11 @@ void ACharacter::SetLocation(const FVector2D& Location)
 {
 	USceneComponent* Root = m_pCollisionComponent ? static_cast<USceneComponent*>(m_pCollisionComponent) : m_pFlipbookComponent;
 
+	while (Root->GetAttachParent() && Root->GetAttachParent()->GetOwner() == this)
+	{
+		Root = Root->GetAttachParent();
+	}
+
 	FTransform2D Transform = Root->GetRelativeTransform();
 
 	Transform.m_Location = Location;
@@ -70,6 +75,11 @@ void ACharacter::EnablePhysics(const FVector2D& CollisionHalfExtent)
 	m_pRigidbody = AddComponent<URigidbody>();
 }
 
+UBoxCollision* ACharacter::GetMovementCollision() const
+{
+	return m_pCollisionComponent;
+}
+
 void ACharacter::AddMovementInput(const FVector2D& Direction)
 {
 	if (_finite(Direction.m_X) && _finite(Direction.m_Y))
@@ -101,7 +111,7 @@ void ACharacter::SetJumpSpeed(float Speed)
 
 void ACharacter::Jump()
 {
-	if (m_pRigidbody)
+	if (m_pRigidbody && CanAcceptMovementInput())
 	{
 		m_pRigidbody->TryJump(m_JumpSpeed);
 	}
@@ -109,7 +119,7 @@ void ACharacter::Jump()
 
 void ACharacter::DropThroughFoothold()
 {
-	if (m_pRigidbody)
+	if (m_pRigidbody && CanAcceptMovementInput())
 	{
 		m_pRigidbody->RequestDropThroughFoothold();
 	}
@@ -117,7 +127,7 @@ void ACharacter::DropThroughFoothold()
 
 void ACharacter::Tick(float DeltaTime)
 {
-	FVector2D Direction = m_PendingMovementInput;
+	FVector2D Direction = CanAcceptMovementInput() ? m_PendingMovementInput : FVector2D::Zero;
 
 	m_PendingMovementInput = FVector2D::Zero;
 	m_LastMovementInput = Direction;
@@ -183,4 +193,9 @@ void ACharacter::SetMapLayer(int32 LayerIndex, int32 FootholdOrder)
 int32 ACharacter::GetMapLayer() const
 {
 	return m_MapLayer;
+}
+
+bool ACharacter::CanAcceptMovementInput() const
+{
+	return true;
 }

@@ -95,7 +95,7 @@ void UAbilitySystemComponent::RemoveLooseTag(const FGameplayTag& Tag)
 
 bool UAbilitySystemComponent::ApplyGameplayEffect(UGameplayEffect* pEffect)
 {
-    if (!pEffect)
+    if (!pEffect || m_PendingCooldowns.Contains(pEffect))
     {
         return false;
     }
@@ -116,21 +116,14 @@ bool UAbilitySystemComponent::ApplyGameplayEffect(UGameplayEffect* pEffect)
         return true;
     }
 
-    FActiveGameplayEffect Active;
-    Active.m_pSpec = pEffect;
-    Active.m_Duration = pEffect->m_Duration;
-    Active.m_PeriodTimer = pEffect->m_Period;
-    Active.m_StackCount = 1;
-
-    m_ActiveEffects.Add(Active);
-
-    const TArray<FGameplayTag>& GrantedTags = pEffect->m_GrantedTags.GetTags();
-    for (int32 i = 0; i < GrantedTags.Num(); i++)
+    if (TryStackEffect(pEffect))
     {
-        m_ActiveTags.AddTag(GrantedTags[i]);
+        RecalculateAttributes();
+        return true;
     }
 
-    RecalculateAttributes();
+    AddActiveGameplayEffect(*pEffect);
+
     return true;
 }
 
@@ -276,13 +269,8 @@ bool UAbilitySystemComponent::TryActivateAbility(int32 SpecIndex)
     }
 
     UGameplayAbility* pAbility = m_GrantedAbilities[SpecIndex].m_pAbility;
-    if (!pAbility || !pAbility->ActivateAbility(this))
-    {
-        return false;
-    }
 
-    m_GrantedAbilities[SpecIndex].m_bIsActive = true;
-    return true;
+    return pAbility && pAbility->ActivateAbility(this, SpecIndex);
 }
 
 bool UAbilitySystemComponent::TryActivateAbilityByTag(const FGameplayTag& AbilityTag)
@@ -303,26 +291,29 @@ void UAbilitySystemComponent::Tick(float DeltaTime)
     TickActiveEffects(DeltaTime);
 }
 
-bool UAbilitySystemComponent::CommitAbilityEffects(const UGameplayEffect* pCostEffect, UGameplayEffect* pCooldownEffect)
+bool UAbilitySystemComponent::CommitAbilityEffects(UGameplayAbility& Ability, UGameplayEffect* pCooldownEffect)
 {
-    if (pCostEffect && !CanApplyAttributeModifiers(pCostEffect))
+    if (!pCooldownEffect)
+    {
+        return Ability.CommitAbilityCost(this);
+    }
+
+    if (!CanApplyCooldownEffect(*pCooldownEffect) || m_PendingCooldowns.Contains(pCooldownEffect))
     {
         return false;
     }
 
-    if (pCooldownEffect && (!CanApplyCooldownEffect(*pCooldownEffect) || !ApplyGameplayEffect(pCooldownEffect)))
+    // 쿨다운 등록을 먼저 확보하고, 비용 훅에는 적용 전의 속성과 태그를 제공한다.
+    m_PendingCooldowns.Add(pCooldownEffect);
+    const bool bPaid = Ability.CommitAbilityCost(this);
+    m_PendingCooldowns.Remove(pCooldownEffect);
+
+    if (bPaid)
     {
-        return false;
+        AddActiveGameplayEffect(*pCooldownEffect);
     }
 
-    // 쿨다운 등록은 Base를 바꾸지 않는다. 검사를 마친 비용을 적용하고 현재값을 다시 계산한다.
-    if (pCostEffect)
-    {
-        ApplyModifiersToBase(pCostEffect->m_Modifiers);
-        RecalculateAttributes();
-    }
-
-    return true;
+    return bPaid;
 }
 
 bool UAbilitySystemComponent::MeetsTargetTagRequirements(const UGameplayEffect& Effect) const
@@ -346,6 +337,22 @@ bool UAbilitySystemComponent::CanApplyCooldownEffect(const UGameplayEffect& Effe
     }
 
     return true;
+}
+
+void UAbilitySystemComponent::AddActiveGameplayEffect(UGameplayEffect& Effect)
+{
+    FActiveGameplayEffect Active;
+    Active.m_pSpec = &Effect;
+    Active.m_Duration = Effect.m_Duration;
+    Active.m_PeriodTimer = Effect.m_Period;
+    m_ActiveEffects.Add(Active);
+
+    for (const FGameplayTag& Tag : Effect.m_GrantedTags.GetTags())
+    {
+        m_ActiveTags.AddTag(Tag);
+    }
+
+    RecalculateAttributes();
 }
 
 void UAbilitySystemComponent::TickActiveEffects(float DeltaTime)

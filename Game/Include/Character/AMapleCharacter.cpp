@@ -443,6 +443,11 @@ void AMapleCharacter::SetAttackSound(const TSharedPtr<USoundWave>& Sound)
 {
 }
 
+bool AMapleCharacter::CanAcceptMovementInput() const
+{
+    return !IsAttacking();
+}
+
 bool AMapleCharacter::RegisterAvatarState(FDXDevice& Device, const char* WzPath, const char* LoadoutSpec, FName StateName, const char* ActionName, bool bLoop, UAnimNotify* pNotify, int32 NotifyFrameIndex)
 {
     if (!ActionName || !*ActionName)
