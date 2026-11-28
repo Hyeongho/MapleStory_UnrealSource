@@ -71,12 +71,24 @@ bool UGameplayAbility::CommitAbility(UAbilitySystemComponent* pASC)
     return true;
 }
 
-void UGameplayAbility::ActivateAbility(UAbilitySystemComponent* ASC)
+bool UGameplayAbility::ActivateAbility(UAbilitySystemComponent* ASC)
 {
-    CommitAbility(ASC);
+    if (!ASC || !CommitAbility(ASC))
+    {
+        return false;
+    }
+
+    OnActivateAbility(ASC);
+
+    return true;
 }
 
 void UGameplayAbility::EndAbility(UAbilitySystemComponent* ASC)
+{
+    (void)ASC;
+}
+
+void UGameplayAbility::OnActivateAbility(UAbilitySystemComponent* ASC)
 {
     (void)ASC;
 }

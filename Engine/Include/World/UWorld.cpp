@@ -21,6 +21,7 @@ UWorld::UWorld() : m_PhysicsWorld(*this)
 UWorld::~UWorld()
 {
 	// 맵 액터와 배경·타일 자원을 정리한 뒤 나머지 액터를 해제한다.
+	UnloadLevel();
 	DestroyMapScene();
 
 	// 아직 DestroyActor()로 정리되지 않은 액터가 남아있으면 여기서 전부
@@ -51,6 +52,11 @@ void UWorld::DestroyActor(AActor* Actor)
 	}
 
 	m_Actors.RemoveAtSwap(Index);
+
+	if (m_ActiveLevel)
+	{
+		m_ActiveLevel->m_ActorIds.Remove(Actor->GetActorId());
+	}
 
 	if (ACharacter* pCharacter = Cast<ACharacter>(Actor))
 	{

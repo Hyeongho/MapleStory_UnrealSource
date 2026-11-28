@@ -604,6 +604,20 @@ void FPhysicsWorld::Tick(float DeltaTime)
 	TArray<UPrimitiveComponent*> Primitives;
 	GatherPrimitives(Primitives);
 
+#ifdef _DEBUG
+	for (int32 i = m_DebugBounds.Num() - 1; i >= 0; --i)
+	{
+		m_DebugBounds[i].m_RemainingTime -= DeltaTime;
+		if (m_DebugBounds[i].m_RemainingTime <= 0.0f)
+		{
+			m_DebugBounds.RemoveAtSwap(i);
+		}
+	}
+
+	// 스폰이나 외부 위치 변경으로 이미 겹친 상태도 첫 시뮬레이션 전에 기록한다.
+	UpdateDebugClimbOverlaps(Primitives);
+#endif
+
 	// 경과 시간을 버리지 않으면서 서브스텝 횟수를 제한한다.
 	// 빠른 이동의 관통은 서브스텝 크기에만 의존하지 않고 Sweep으로 방지한다.
 	const int32 Steps = static_cast<int32>(FMath::Clamp(FMath::Ceil(DeltaTime * 120.0f), 1.0f, 120.0f));
@@ -649,6 +663,11 @@ void FPhysicsWorld::Tick(float DeltaTime)
 				}
 			}
 		}
+
+#ifdef _DEBUG
+		// 서브스텝 중 진입했다가 빠져나오는 경우도 관찰한다.
+		UpdateDebugClimbOverlaps(Primitives);
+#endif
 	}
 }
 
@@ -661,6 +680,12 @@ void FPhysicsWorld::ConstrainCharacterToBounds(ACharacter& Character, const FRec
 
 	const FVector2D Location = Character.GetLocation();
 	const UBoxCollision* Box = Character.GetComponent<UBoxCollision>();
+
+	if (Box && Box->GetAttachParent())
+	{
+		Box = nullptr;
+	}
+
 	const FRect Current = Box ? Box->GetWorldBounds() : FRect(Location, Location);
 
 	const float MinX = Bounds.m_Left + Location.m_X - Current.m_Left;
@@ -1174,6 +1199,14 @@ void FPhysicsWorld::FindOverlaps(TArray<FOverlapResult>& OutOverlaps) const
 }
 
 #ifdef _DEBUG
+void FPhysicsWorld::AddDebugBounds(const FRect& Bounds, bool bContact, float Duration)
+{
+	if (_finite(Duration) && Duration > 0.0f)
+	{
+		m_DebugBounds.Add(FTimedDebugBounds{ Bounds, Duration, bContact });
+	}
+}
+
 void FPhysicsWorld::DrawDebug(FDebugDraw& DebugDraw, const FCamera2D& Camera) const
 {
 	TArray<UPrimitiveComponent*> Primitives;
@@ -1327,6 +1360,100 @@ void FPhysicsWorld::DrawDebug(FDebugDraw& DebugDraw, const FCamera2D& Camera) co
 				DebugDraw.DrawLine(Previous, Next, Color, Thickness);
 				Previous = Next;
 			}
+		}
+	}
+
+	for (const FTimedDebugBounds& Entry : m_DebugBounds)
+	{
+		const FRect& Bounds = Entry.m_Bounds;
+
+		if (!Bounds.Overlaps(Clip))
+		{
+			continue;
+		}
+
+		const FLinearColor& Color = Entry.m_bContact ? ContactColor : ClearColor;
+		const FVector2D TopLeft(Bounds.m_Left, Bounds.m_Top);
+		const FVector2D TopRight(Bounds.m_Right, Bounds.m_Top);
+		const FVector2D BottomLeft(Bounds.m_Left, Bounds.m_Bottom);
+		const FVector2D BottomRight(Bounds.m_Right, Bounds.m_Bottom);
+
+		DebugDraw.DrawLine(TopLeft, TopRight, Color, Thickness);
+		DebugDraw.DrawLine(TopRight, BottomRight, Color, Thickness);
+		DebugDraw.DrawLine(BottomRight, BottomLeft, Color, Thickness);
+		DebugDraw.DrawLine(BottomLeft, TopLeft, Color, Thickness);
+	}
+}
+
+void FPhysicsWorld::UpdateDebugClimbOverlaps(const TArray<UPrimitiveComponent*>& Primitives)
+{
+	for (int32 i = 0; i < m_DebugClimbOverlaps.Num(); i++)
+	{
+		m_DebugClimbOverlaps[i].m_bSeen = false;
+	}
+
+	const TArray<AActor*>& Actors = m_World.GetActors();
+	for (int32 i = 0; i < Actors.Num(); i++)
+	{
+		const URigidbody* Body = Actors[i]->GetComponent<URigidbody>();
+		const UBoxCollision* Box = Actors[i]->GetComponent<UBoxCollision>();
+
+		if (!Body || !Body->IsSimulatingPhysics() || !Box || Box->GetAttachParent() || !Box->IsCollisionEnabled())
+		{
+			continue;
+		}
+
+		for (int32 j = 0; j < Primitives.Num(); j++)
+		{
+			const UClimbableComponent* Climbable = Cast<UClimbableComponent>(Primitives[j]);
+
+			if (!Climbable || Climbable->GetOwner() == Actors[i] || Climbable->GetCollisionObjectType() != ECollisionChannel::Trigger || !Box->CanCollideWith(*Climbable) || !Box->Overlaps(*Climbable))
+			{
+				continue;
+			}
+
+			const uint32 BodyActorId = Actors[i]->GetActorId();
+			const uint32 ClimbableActorId = Climbable->GetOwner()->GetActorId();
+			bool bAlreadyOverlapping = false;
+
+			for (int32 k = 0; k < m_DebugClimbOverlaps.Num(); k++)
+			{
+				FDebugClimbOverlap& Overlap = m_DebugClimbOverlaps[k];
+				if (Overlap.m_BodyActorId == BodyActorId && Overlap.m_ClimbableActorId == ClimbableActorId)
+				{
+					Overlap.m_bSeen = true;
+					bAlreadyOverlapping = true;
+					break;
+				}
+			}
+
+			if (bAlreadyOverlapping)
+			{
+				continue;
+			}
+
+			FDebugClimbOverlap Overlap;
+
+			Overlap.m_BodyActorId = BodyActorId;
+			Overlap.m_ClimbableActorId = ClimbableActorId;
+			Overlap.m_ClimbableId = Climbable->GetClimbableId();
+			Overlap.m_bIsLadder = Climbable->GetClimbableType() == EClimbableType::Ladder;
+			Overlap.m_bSeen = true;
+
+			m_DebugClimbOverlaps.Add(Overlap);
+
+			UE_LOG(LogPhysics, Log, L"[ClimbOverlap] Begin type=%s slot=%d body=%u area=%u", Overlap.m_bIsLadder ? L"Ladder" : L"Rope", Overlap.m_ClimbableId, BodyActorId, ClimbableActorId);
+		}
+	}
+
+	for (int32 i = m_DebugClimbOverlaps.Num() - 1; i >= 0; i--)
+	{
+		const FDebugClimbOverlap& Overlap = m_DebugClimbOverlaps[i];
+		if (!Overlap.m_bSeen)
+		{
+			UE_LOG(LogPhysics, Log, L"[ClimbOverlap] End type=%s slot=%d body=%u area=%u", Overlap.m_bIsLadder ? L"Ladder" : L"Rope", Overlap.m_ClimbableId, Overlap.m_BodyActorId, Overlap.m_ClimbableActorId);
+
+			m_DebugClimbOverlaps.RemoveAtSwap(i);
 		}
 	}
 }

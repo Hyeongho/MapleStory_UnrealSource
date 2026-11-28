@@ -27,6 +27,10 @@ public:
     virtual bool CommitAbilityCost(UAbilitySystemComponent* pASC);
     virtual bool CommitAbility(UAbilitySystemComponent* pASC);
 
-    virtual void ActivateAbility(UAbilitySystemComponent* ASC);
+    virtual bool ActivateAbility(UAbilitySystemComponent* pASC) final;
     virtual void EndAbility(UAbilitySystemComponent* ASC);
+
+protected:
+    // 비용과 쿨다운이 모두 커밋된 뒤 실제 스킬 처리를 시작한다.
+    virtual void OnActivateAbility(UAbilitySystemComponent* pASC);
 };

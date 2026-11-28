@@ -40,6 +40,7 @@ public:
 	void AddBack(const FMapBackItem& Item, FWzAnimation&& Anim);
 	void AddTile(int32 LayerIndex, const FMapTileItem& Item, FWzAnimation&& Anim);
 	void SetFootholds(const TArray<FMapFootholdItem>& Footholds);
+	bool HasContent() const;
 
 	// VR 경계가 없을 때 발판·로프·사다리 배치로 카메라 제한 영역을 계산한다.
 	bool CalculateCameraBounds(FRect& OutBounds) const;

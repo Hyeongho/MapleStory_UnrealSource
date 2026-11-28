@@ -13,6 +13,10 @@ class UGameplayAbility;
 class UAbilitySystemComponent : public UActorComponent
 {
     DECLARE_CLASS(UAbilitySystemComponent, UActorComponent)
+
+private:
+    friend class UGameplayAbility;
+
 public:
     UAbilitySystemComponent();
     virtual ~UAbilitySystemComponent() override;
@@ -45,6 +49,11 @@ public:
     bool TryActivateAbilityByTag(const FGameplayTag& AbilityTag);
 
     virtual void Tick(float DeltaTime) override;
+
+private:
+    bool CommitAbilityEffects(const UGameplayEffect* pCostEffect, UGameplayEffect* pCooldownEffect);
+    bool MeetsTargetTagRequirements(const UGameplayEffect& Effect) const;
+    bool CanApplyCooldownEffect(const UGameplayEffect& Effect) const;
 
 private:
     UAttributeSet* m_pAttributeSet;

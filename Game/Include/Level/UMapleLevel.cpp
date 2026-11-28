@@ -32,12 +32,13 @@ struct FMapleTestMonsterPlacement
 	FVector2D m_Location;
 	int32 m_FrameCount = 0;
 	bool m_bFlipHorizontal = false;
+	float m_MaxHealth = 100.0f;
+	FVector2D m_HurtboxHalfExtent = FVector2D(18.0f, 24.0f);
 };
 
 static const FMapleTestMonsterPlacement MAPLE_TEST_MONSTERS[] =
 {
 	{ R"(Mob/8882001.img/stand)", FVector2D(-250.0f, 100.0f) }, // 경로를 지정하면 이 위치에 배치한다.
-	{ R"(Mob/8882001.img/stand)", FVector2D(-200.0f, 100.0f) }, // 경로를 지정하면 이 위치에 배치한다.
 };
 
 const char* UMapleLevel::GetWzPath() const
@@ -68,7 +69,10 @@ bool UMapleLevel::OnLoad(UEngine& Engine)
 	// 동일한 리소스의 특정 배치만 제외하려면 뒤에 레이어와 슬롯 번호를 추가한다.
 	MapOptions.m_ExcludedObjects.Emplace("guide", "tutorial", "key", "4");
 
-	FMapLoader::LoadMap(Engine.GetDevice(), World, Engine.GetCamera(), MAPLE_WZ_PATH, MAPLE_MAP_PATH, MapOptions);
+	if (!FMapLoader::LoadMap(Engine.GetDevice(), World, Engine.GetCamera(), MAPLE_WZ_PATH, MAPLE_MAP_PATH, MapOptions))
+	{
+		return false;
+	}
 
 	InitPlayer(Engine, *pController);
 	InitTestMonsters(Engine);
@@ -166,7 +170,7 @@ void UMapleLevel::InitTestMonsters(UEngine& Engine)
 
 		AMapleTestMonster* pMonster = SpawnActor<AMapleTestMonster>();
 
-		if (!pMonster->InitializeStandAnimation(Engine.GetResourceManager(), MAPLE_WZ_PATH, Placement.m_StandNodePath, Placement.m_FrameCount))
+		if (!pMonster->InitializeCombat(Placement.m_MaxHealth, Placement.m_HurtboxHalfExtent) || !pMonster->InitializeStandAnimation(Engine.GetResourceManager(), MAPLE_WZ_PATH, Placement.m_StandNodePath, Placement.m_FrameCount))
 		{
 			World.DestroyActor(pMonster);
 

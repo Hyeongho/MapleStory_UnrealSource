@@ -46,21 +46,6 @@ static const char* MAPLE_HUD_NUMBER_FOLDER = R"(UI/StatusBar3.img/mainBar/status
 // 마지막 역슬래시는 경로 구분자가 아니라 WZ Canvas의 실제 이름이다.
 static const char* MAPLE_HUD_NUMBER_SEPARATOR = R"(UI/StatusBar3.img/mainBar/status/gauge/number/\)";
 
-struct FMapleTestMonsterPlacement
-{
-	const char* m_StandNodePath;
-	FVector2D m_Location;
-	int32 m_FrameCount = 0;
-	bool m_bFlipHorizontal = false;
-};
-
-static const FMapleTestMonsterPlacement MAPLE_TEST_MONSTERS[] =
-{
-	{ R"(Mob/8882001.img/stand)", FVector2D(-250.0f, 100.0f) }, // 경로를 지정하면 이 위치에 배치한다.
-	{ R"(Mob/8882001.img/stand)", FVector2D(-200.0f, 100.0f) }, // 경로를 지정하면 이 위치에 배치한다.
-};
-
-
 UMapleGameInstance::UMapleGameInstance() = default;
 
 UMapleGameInstance::~UMapleGameInstance()
@@ -105,13 +90,15 @@ void UMapleGameInstance::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	const APlayerController* pController = GetEngine().GetWorld().GetFirstPlayerController();
+	UWorld& World = GetEngine().GetWorld();
+
+	const APlayerController* pController = World.GetFirstPlayerController();
 
 	AMapleCharacter* pCharacter = pController ? Cast<AMapleCharacter>(pController->GetCharacter()) : nullptr;
 
 	if (pCharacter)
 	{
-		pCharacter->UpdateAnimation();
+		pCharacter->UpdateAnimation(World);
 
 		if (m_HUD)
 		{
