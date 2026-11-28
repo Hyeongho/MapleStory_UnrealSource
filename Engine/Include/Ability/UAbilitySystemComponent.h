@@ -46,12 +46,14 @@ public:
 private:
     friend class UGameplayAbility;
 
-    bool CommitAbilityEffects(const UGameplayEffect* pCostEffect, UGameplayEffect* pCooldownEffect);
+    bool CommitAbilityEffects(UGameplayAbility& Ability, UGameplayEffect* pCooldownEffect);
     bool MeetsTargetTagRequirements(const UGameplayEffect& Effect) const;
     bool CanApplyCooldownEffect(const UGameplayEffect& Effect) const;
+    void AddActiveGameplayEffect(UGameplayEffect& Effect);
 
     UAttributeSet* m_pAttributeSet;
     TArray<FActiveGameplayEffect> m_ActiveEffects;
+    TArray<const UGameplayEffect*> m_PendingCooldowns;
     TArray<FGameplayAbilitySpec> m_GrantedAbilities;
     FGameplayTagContainer m_ActiveTags;
 

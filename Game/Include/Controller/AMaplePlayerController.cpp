@@ -51,8 +51,9 @@ void AMaplePlayerController::SetupInputComponent()
 {
 	// 기본 축 바인딩을 유지하고 점프와 공격은 누른 순간에만 실행한다.
 	Super::SetupInputComponent();
-	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnJumpPressed>(FName(L"Jump"), EInputEvent::Pressed, this);
+	// 두 키를 함께 누른 경우 공격을 먼저 처리해 공격 중 점프를 막는다.
 	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnAttackPressed>(FName(L"Attack"), EInputEvent::Pressed, this);
+	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnJumpPressed>(FName(L"Jump"), EInputEvent::Pressed, this);
 #ifdef _DEBUG
 	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnDebugDamagePressed>(FName(L"DebugDamage"), EInputEvent::Pressed, this);
 	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnDebugResetHealthPressed>(FName(L"DebugResetHealth"), EInputEvent::Pressed, this);

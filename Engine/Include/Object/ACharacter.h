@@ -24,6 +24,7 @@ public:
 
 	// 발을 기준으로 충돌체를 붙인다. 물리를 쓰지 않는 캐릭터는 기존 직접 이동을 유지한다.
 	void EnablePhysics(const FVector2D& CollisionHalfExtent);
+	UBoxCollision* GetMovementCollision() const;
 
 	// 이번 프레임의 이동 방향을 모은 뒤 Tick에서 강체 속도에 반영한다.
 	void AddMovementInput(const FVector2D& Direction);
@@ -47,6 +48,9 @@ public:
 	{
 		return m_pFlipbookComponent;
 	}
+
+protected:
+	virtual bool CanAcceptMovementInput() const;
 
 private:
 	UFlipbookComponent* m_pFlipbookComponent = nullptr;

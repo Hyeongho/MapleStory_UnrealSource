@@ -33,6 +33,10 @@ void ACharacter::LoadAvatar(FDXDevice& Device, const char* WzPath, const char* L
 void ACharacter::SetLocation(const FVector2D& Location)
 {
 	USceneComponent* Root = m_pCollisionComponent ? static_cast<USceneComponent*>(m_pCollisionComponent) : m_pFlipbookComponent;
+	while (Root->GetAttachParent() && Root->GetAttachParent()->GetOwner() == this)
+	{
+		Root = Root->GetAttachParent();
+	}
 	FTransform2D Transform = Root->GetRelativeTransform();
 	Transform.m_Location = Location;
 	Root->SetRelativeTransform(Transform);
@@ -63,6 +67,16 @@ void ACharacter::EnablePhysics(const FVector2D& CollisionHalfExtent)
 	m_pFlipbookComponent->SetRelativeTransform(FTransform2D::Identity());
 	m_pFlipbookComponent->SetAttachParent(m_pCollisionComponent);
 	m_pRigidbody = AddComponent<URigidbody>();
+}
+
+UBoxCollision* ACharacter::GetMovementCollision() const
+{
+	return m_pCollisionComponent;
+}
+
+bool ACharacter::CanAcceptMovementInput() const
+{
+	return true;
 }
 
 void ACharacter::AddMovementInput(const FVector2D& Direction)
@@ -96,7 +110,7 @@ void ACharacter::SetJumpSpeed(float Speed)
 
 void ACharacter::Jump()
 {
-	if (m_pRigidbody)
+	if (m_pRigidbody && CanAcceptMovementInput())
 	{
 		m_pRigidbody->TryJump(m_JumpSpeed);
 	}
@@ -104,7 +118,7 @@ void ACharacter::Jump()
 
 void ACharacter::DropThroughFoothold()
 {
-	if (m_pRigidbody)
+	if (m_pRigidbody && CanAcceptMovementInput())
 	{
 		m_pRigidbody->RequestDropThroughFoothold();
 	}
@@ -112,7 +126,7 @@ void ACharacter::DropThroughFoothold()
 
 void ACharacter::Tick(float DeltaTime)
 {
-	FVector2D Direction = m_PendingMovementInput;
+	FVector2D Direction = CanAcceptMovementInput() ? m_PendingMovementInput : FVector2D::Zero;
 	m_PendingMovementInput = FVector2D::Zero;
 	m_LastMovementInput = Direction;
 	if (_finite(DeltaTime) && DeltaTime > 0.0f)

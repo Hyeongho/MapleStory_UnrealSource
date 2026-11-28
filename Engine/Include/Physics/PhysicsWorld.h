@@ -3,6 +3,7 @@
 #include "Core/Containers/TArray.h"
 #include "Physics/FFoothold.h"
 #ifdef _DEBUG
+#include "Core/Containers/TMap.h"
 #include "Core/Math/FRect.h"
 #endif
 
@@ -84,12 +85,18 @@ private:
 	bool TryExitClimbable(URigidbody& Body, UBoxCollision& Box, const UClimbableComponent& Climbable, const TArray<UPrimitiveComponent*>& Primitives);
 
 	// 도형 수집 / 개별 강체 시뮬레이션
+	struct FBodyCollision
+	{
+		URigidbody* m_pBody;
+		UBoxCollision* m_pBox;
+		ACharacter* m_pCharacter;
+	};
 	void GatherPrimitives(TArray<UPrimitiveComponent*>& Out) const;
 	void SimulateBody(URigidbody& Body, UBoxCollision& Box, float DeltaTime, const TArray<UPrimitiveComponent*>& Primitives);
 
 #ifdef _DEBUG
 	// 실제 겹침의 진입·이탈만 기록한다. 입력과 오르기 상태에는 영향을 주지 않는다.
-	void UpdateDebugClimbOverlaps(const TArray<UPrimitiveComponent*>& Primitives);
+	void UpdateDebugClimbOverlaps(const TArray<FBodyCollision>& Bodies, const TArray<const UClimbableComponent*>& Climbables);
 #endif
 
 	// 소유 월드 참조
@@ -126,10 +133,11 @@ private:
 	{
 		uint32 m_BodyActorId = 0;
 		uint32 m_ClimbableActorId = 0;
+		uint32 m_ClimbableComponentId = 0;
 		int32 m_ClimbableId = INDEX_NONE;
 		bool m_bIsLadder = true;
 		bool m_bSeen = false;
 	};
-	TArray<FDebugClimbOverlap> m_DebugClimbOverlaps;
+	TMap<uint64, FDebugClimbOverlap> m_DebugClimbOverlaps;
 #endif
 };

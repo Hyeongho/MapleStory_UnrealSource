@@ -95,15 +95,14 @@ const float Restored = Character->RestoreMana(10.0f); // 실제 Current 증가�
 Ability의 흐름은 다음과 같다.
 
 ```text
-TryActivateAbility → ActivateAbility → CommitAbility
-  → CanActivate로 활성화 태그와 비용 확인
-  → 비용 사전 검사 → 쿨다운 검사 및 등록 → 비용 차감
-  → 커밋 성공 시 OnActivateAbility 실행
+TryActivateAbility → ActivateAbility → CanActivate → CommitAbility
+  → 쿨다운 등록 확보 → CommitAbilityCost → 쿨다운 효과 반영
+  → Spec 활성 상태 기록 → OnActivateAbility 실행
 ```
 
-파생 스킬은 `OnActivateAbility`에서 모션·투사체·효과를 시작한다. 커밋이 거부되면 `ActivateAbility`와 `TryActivateAbility`가 `false`를 반환한다. 비용만 지불하는 호출에는 `CommitAbilityCost`를 사용한다.
+파생 스킬은 `OnActivateAbility`에서 모션·투사체·효과를 시작한다. 커밋이 거부되면 `ActivateAbility`와 `TryActivateAbility`가 `false`를 반환한다. 콜백에서 `EndAbility`를 호출하면 기본 구현이 해당 Ability의 활성 상태를 해제한다.
 
-쿨다운 효과는 유한한 양수 지속 시간을 가진 Duration 효과여야 한다. 대상 태그 조건에 맞지 않거나 같은 쿨다운 효과가 이미 활성 상태이면 커밋이 거부되고 MP도 유지된다. 여러 능력이 하나의 쿨다운 효과 인스턴스를 공유하면 그 효과가 끝날 때까지 함께 대기한다.
+쿨다운 효과는 유한한 양수 지속 시간을 가진 Duration 효과여야 한다. 대상 태그 조건에 맞지 않거나 같은 효과의 등록이 진행 중이거나 활성 상태이면 비용 훅 호출 전에 커밋을 거부한다. `CommitAbilityCost`를 재정의한 스킬도 쿨다운 효과가 반영되기 전의 속성과 태그를 기준으로 비용을 지불한다. 지불에 실패하면 쿨다운 등록을 취소한다. 여러 능력이 하나의 쿨다운 효과 인스턴스를 공유하면 그 효과가 끝날 때까지 함께 대기한다.
 
 비용 효과는 **Instant, Period=0, 유한한 0 이하 Add 보정**으로 한정한다. 비용 없는 Ability는 `m_pCostEffect=nullptr`로 둔다. Multiply·Override·양수·지속/주기 효과는 자원 차감 비용으로 거부한다. 해당 보정들은 기존 일반 GameplayEffect 경로에서는 그대로 사용할 수 있다. CostEffect의 필수·차단 대상 태그도 검사한다.
 

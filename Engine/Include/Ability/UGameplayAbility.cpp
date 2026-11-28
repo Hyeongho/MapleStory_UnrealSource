@@ -57,14 +57,29 @@ bool UGameplayAbility::CommitAbilityCost(UAbilitySystemComponent* pASC)
 
 bool UGameplayAbility::CommitAbility(UAbilitySystemComponent* pASC)
 {
-    return pASC && CanActivate(pASC) && pASC->CommitAbilityEffects(m_pCostEffect, m_pCooldownEffect);
+    return pASC && CanActivate(pASC) && pASC->CommitAbilityEffects(*this, m_pCooldownEffect);
 }
 
 bool UGameplayAbility::ActivateAbility(UAbilitySystemComponent* pASC)
 {
-    if (!pASC || !CommitAbility(pASC))
+    return ActivateAbility(pASC, INDEX_NONE);
+}
+
+bool UGameplayAbility::ActivateAbility(UAbilitySystemComponent* pASC, int32 SpecIndex)
+{
+    if (!pASC || !CanActivate(pASC) || !CommitAbility(pASC))
     {
         return false;
+    }
+
+    if (SpecIndex != INDEX_NONE)
+    {
+        if (SpecIndex < 0 || SpecIndex >= pASC->m_GrantedAbilities.Num()
+            || pASC->m_GrantedAbilities[SpecIndex].m_pAbility != this)
+        {
+            return false;
+        }
+        pASC->m_GrantedAbilities[SpecIndex].m_bIsActive = true;
     }
 
     OnActivateAbility(pASC);
@@ -78,5 +93,14 @@ void UGameplayAbility::OnActivateAbility(UAbilitySystemComponent* pASC)
 
 void UGameplayAbility::EndAbility(UAbilitySystemComponent* ASC)
 {
-    (void)ASC;
+    if (ASC)
+    {
+        for (FGameplayAbilitySpec& Spec : ASC->m_GrantedAbilities)
+        {
+            if (Spec.m_pAbility == this)
+            {
+                Spec.m_bIsActive = false;
+            }
+        }
+    }
 }

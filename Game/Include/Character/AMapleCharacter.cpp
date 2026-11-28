@@ -443,6 +443,11 @@ bool AMapleCharacter::IsAttacking() const
 	return m_bAttacking;
 }
 
+bool AMapleCharacter::CanAcceptMovementInput() const
+{
+	return !IsAttacking();
+}
+
 void AMapleCharacter::UpdateAnimation(UWorld& World)
 {
 	UAnimStateMachine* pStateMachine = GetComponent<UAnimStateMachine>();
