@@ -8,9 +8,12 @@
 
 #include "Physics/URigidbody.h"
 
+#include "Audio/UAudioComponent.h"
+
 AMapleCharacter::AMapleCharacter()
 {
     m_Attributes.InitAttribute(FName(L"Health"), m_MaxHealth, 0.0f, m_MaxHealth);
+    m_Attributes.InitAttribute(FName(L"MP"), m_MaxMana, 0.0f, m_MaxMana);
 
     AddComponent<UAbilitySystemComponent>()->SetAttributeSet(&m_Attributes);
     AddComponent<UAnimStateMachine>();
@@ -241,6 +244,99 @@ void AMapleCharacter::SetMaxHealth(float MaxHealth)
     }
 }
 
+float AMapleCharacter::GetMana() const
+{
+    return m_Attributes.GetCurrentValue(FName(L"MP"));
+}
+
+float AMapleCharacter::GetMaxMana() const
+{
+    return m_MaxMana;
+}
+
+void AMapleCharacter::SetMaxMana(float MaxMana)
+{
+    if (!_finite(MaxMana) || MaxMana < 0.0f)
+    {
+        return;
+    }
+
+    // 현재값을 다시 기본값으로 넣지 않아 활성 마나 보정이 중복 적용되지 않게 한다.
+    const float BaseMana = FMath::Clamp(m_Attributes.GetBaseValue(FName(L"MP")), 0.0f, MaxMana);
+    m_MaxMana = MaxMana;
+    m_Attributes.InitAttribute(FName(L"MP"), BaseMana, 0.0f, m_MaxMana);
+
+    if (UAbilitySystemComponent* pAbilitySystem = GetAbilitySystemComponent())
+    {
+        pAbilitySystem->SetAttributeBaseValue(FName(L"MP"), BaseMana);
+    }
+}
+
+bool AMapleCharacter::ConsumeMana(float Amount)
+{
+    if (!_finite(Amount) || Amount < 0.0f)
+    {
+        return false;
+    }
+
+    if (Amount == 0.0f)
+    {
+        return true;
+    }
+
+    UAbilitySystemComponent* pAbilitySystem = GetAbilitySystemComponent();
+    if (!pAbilitySystem)
+    {
+        return false;
+    }
+
+    UGameplayEffect Cost;
+    Cost.AddModifier(FName(L"MP"), EGameplayModifierOperation::Add, -Amount);
+
+    // Ability의 CheckCost/CommitAbilityCost와 같은 검사·적용 경로를 사용한다.
+    return pAbilitySystem->ApplyCostGameplayEffect(&Cost);
+}
+
+float AMapleCharacter::RestoreMana(float Amount)
+{
+    if (!_finite(Amount) || Amount <= 0.0f)
+    {
+        return 0.0f;
+    }
+
+    UAbilitySystemComponent* pAbilitySystem = GetAbilitySystemComponent();
+    if (!pAbilitySystem)
+    {
+        return 0.0f;
+    }
+
+    const float ManaBefore = GetMana();
+
+    UGameplayEffect Recovery;
+    Recovery.AddModifier(FName(L"MP"), EGameplayModifierOperation::Add, Amount);
+
+    if (!pAbilitySystem->ApplyGameplayEffect(&Recovery))
+    {
+        return 0.0f;
+    }
+
+    return FMath::Max(0.0f, GetMana() - ManaBefore);
+}
+
+void AMapleCharacter::ResetMana()
+{
+    if (UAbilitySystemComponent* pAbilitySystem = GetAbilitySystemComponent())
+    {
+        pAbilitySystem->SetAttributeBaseValue(FName(L"MP"), m_MaxMana);
+    }
+
+    else if (FGameplayAttribute* pMana = m_Attributes.GetAttribute(FName(L"MP")))
+    {
+        pMana->SetBaseValue(m_MaxMana);
+        pMana->SetCurrentValue(m_MaxMana);
+    }
+}
+
 void AMapleCharacter::SetInvulnerabilityDuration(float Duration)
 {
     if (_finite(Duration) && Duration >= 0.0f)
@@ -298,6 +394,10 @@ void AMapleCharacter::Attack()
 bool AMapleCharacter::IsAttacking() const
 {
     return m_bAttacking;
+}
+
+void AMapleCharacter::SetAttackSound(const TSharedPtr<USoundWave>& Sound)
+{
 }
 
 bool AMapleCharacter::RegisterAvatarState(FDXDevice& Device, const char* WzPath, const char* LoadoutSpec, FName StateName, const char* ActionName, bool bLoop)

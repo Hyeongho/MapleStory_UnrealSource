@@ -25,6 +25,9 @@
     <Filter Include="UI">
       <UniqueIdentifier>{377b8c84-7b66-442d-8aba-abd8c52f7bfd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Level">
+      <UniqueIdentifier>{837cb2c6-9448-45b0-a86e-55d333076d52}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -42,6 +45,12 @@
     <ClCompile Include="UI\UMapleHUD.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="Character\AMapleTestMonster.cpp">
+      <Filter>Character</Filter>
+    </ClCompile>
+    <ClCompile Include="Level\UMapleLevel.cpp">
+      <Filter>Level</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Character\AMapleCharacter.h">
@@ -55,6 +64,12 @@
     </ClInclude>
     <ClInclude Include="UI\UMapleHUD.h">
       <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\AMapleTestMonster.h">
+      <Filter>Character</Filter>
+    </ClInclude>
+    <ClInclude Include="Level\UMapleLevel.h">
+      <Filter>Level</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

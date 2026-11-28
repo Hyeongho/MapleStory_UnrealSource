@@ -12,6 +12,7 @@
 #include "Object/APlayerController.h"
 #include "Audio/FAudioManager.h"
 #include "UI/FUIViewport.h"
+#include "Resource/FResourceManager.h"
 
 #ifdef _DEBUG
 #include "Render/FDebugDraw.h"
@@ -114,6 +115,8 @@ bool UEngine::Init(HWND hWnd, const FEngineInitParams& Params)
 	m_AudioManager = MakeShared<FAudioManager>();
 	m_AudioManager->Initialize();
 
+	m_pResourceManager = new FResourceManager(*m_pDevice);
+
 	m_bInitialized = true;
 	GEngine = this;
 	return true;
@@ -141,6 +144,9 @@ void UEngine::Shutdown()
 	}
 
 	m_pWorld = nullptr;
+
+	delete m_pResourceManager;
+	m_pResourceManager = nullptr;
 
 	// 월드의 오디오 컴포넌트를 먼저 중단한 뒤 보이스와 디코더를 COM보다 먼저 정리한다.
 	if (m_AudioManager)
@@ -309,6 +315,12 @@ FUIViewport& UEngine::GetUIViewport() const
 {
 	check(m_pUIViewport);
 	return *m_pUIViewport;
+}
+
+FResourceManager& UEngine::GetResourceManager() const
+{
+	check(m_pResourceManager);
+	return *m_pResourceManager;
 }
 
 UPlayerInput& UEngine::GetPlayerInput() const

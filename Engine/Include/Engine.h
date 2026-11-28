@@ -16,6 +16,7 @@ class APlayerController;
 class FAudioManager;
 class FUIViewport;
 class FDebugDraw;
+class FResourceManager;
 
 // 실행 파일은 설정만 전달하고 실제 시스템 생성과 해제는 엔진이 담당한다.
 struct FEngineInitParams
@@ -60,6 +61,7 @@ public:
 	APlayerController& GetPlayerController() const;
 	const TSharedPtr<FAudioManager>& GetAudioManager() const;
 	FUIViewport& GetUIViewport() const;
+	FResourceManager& GetResourceManager() const;
 
 protected:
 	// 엔진 파생 클래스에서도 월드와 공통 시스템을 사용할 수 있다.
@@ -72,6 +74,8 @@ private:
 	TSharedPtr<FAudioManager> m_AudioManager;
 
 	FUIViewport* m_pUIViewport = nullptr;
+
+	FResourceManager* m_pResourceManager = nullptr;
 
 	// 렌더링 자원은 엔진이 소유하고 의존 순서의 역순으로 정리한다.
 	FDXDevice* m_pDevice = nullptr;

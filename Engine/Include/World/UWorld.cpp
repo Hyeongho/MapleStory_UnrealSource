@@ -1,9 +1,16 @@
 ﻿#include "EnginePCH.h"
+#include "Engine.h"
+
 #include "World/UWorld.h"
 #include "World/FMapScene.h"
+#include "World/ULevel.h"
+
 #include "Object/ACharacter.h"
 #include "Object/APlayerController.h"
+
 #include "Physics/URigidbody.h"
+
+#include "Render/FCamera2D.h"
 
 UWorld* GWorld = nullptr;
 
@@ -89,6 +96,60 @@ void UWorld::Render(FRenderQueue& Queue)
 	{
 		m_Actors[i]->Render(Queue);
 	}
+}
+
+bool UWorld::LoadLevel(UEngine& Engine, const TSharedPtr<ULevel>& Level)
+{
+	if (m_bChangingLevel || m_ActiveLevel || m_pMapScene || !Level || Level->m_pEngine || !Engine.IsInitialized() || &Engine.GetWorld() != this)
+	{
+		return false;
+	}
+
+	m_bChangingLevel = true;
+
+	m_ActiveLevel = Level;
+	m_ActiveLevel->m_pEngine = &Engine;
+
+	const bool bLoaded = m_ActiveLevel->OnLoad(Engine);
+
+	m_bChangingLevel = false;
+
+	if (!bLoaded)
+	{
+		UnloadLevel();
+	}
+
+	return bLoaded;
+}
+
+void UWorld::UnloadLevel()
+{
+	if (m_bChangingLevel || !m_ActiveLevel)
+	{
+		return;
+	}
+
+	m_bChangingLevel = true;
+	m_ActiveLevel->DestroyLevelActors();
+
+	DestroyMapScene();
+
+	m_ActiveLevel->m_pEngine->GetCamera().ClearWorldBounds();
+	m_ActiveLevel->m_pEngine = nullptr;
+
+	m_ActiveLevel.Reset();
+
+	m_bChangingLevel = false;
+}
+
+ULevel* UWorld::GetActiveLevel()
+{
+	return m_ActiveLevel.Get();
+}
+
+const ULevel* UWorld::GetActiveLevel() const
+{
+	return m_ActiveLevel.Get();
 }
 
 AActor* UWorld::FindActorById(uint32 ActorId) const

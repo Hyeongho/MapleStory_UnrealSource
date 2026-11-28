@@ -67,6 +67,144 @@
     <Filter Include="11. UI">
       <UniqueIdentifier>{1fca39e2-a3cc-4a39-a238-f9e30c081ae5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Object\01. TypeSystem">
+      <UniqueIdentifier>{293c2518-1acc-4a9d-8465-12b5ca3cf79d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Object\02. Actors">
+      <UniqueIdentifier>{e8625534-6dda-4193-a658-7e9b6078f7fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Object\03. Components">
+      <UniqueIdentifier>{c99f477f-05fb-4e27-a236-d636f944805d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="04. Ability\01. Types">
+      <UniqueIdentifier>{6aec9ddf-cf16-437d-8fd0-77b4bc2ba9f3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="04. Ability\02. Attributes">
+      <UniqueIdentifier>{b5245391-c811-4ee3-b97c-0310d5bd2268}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="04. Ability\03. Tags">
+      <UniqueIdentifier>{7c08ede7-a82b-4e07-97aa-f945bbac4707}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="04. Ability\04. Effects">
+      <UniqueIdentifier>{3d4f6774-6c07-4223-908e-3c707ae29779}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="04. Ability\05. Abilities">
+      <UniqueIdentifier>{b1962db7-d393-4096-ab43-13b3d69d3ba5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="04. Ability\06. Components">
+      <UniqueIdentifier>{96c12d57-2369-4ed5-845f-3e53c2741a17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\01. Device">
+      <UniqueIdentifier>{0c285e66-fd7b-4f2b-bf73-eb5cd51bf906}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\02. Camera">
+      <UniqueIdentifier>{80545c2e-5d16-4c50-a405-de8abd9f9703}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\03. Pipeline">
+      <UniqueIdentifier>{1fd82262-351a-4c8b-aefd-67e5b153e607}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\04. Components">
+      <UniqueIdentifier>{9c708646-2239-41e6-9c06-f1ebb46c2f74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\05. Loaders">
+      <UniqueIdentifier>{13cf197b-37f4-4ea6-91d2-d875033a27c6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\06. Effects">
+      <UniqueIdentifier>{ed2036ac-ea1f-4b61-bf19-7a1e8d651d0a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\05. Loaders\01. Images">
+      <UniqueIdentifier>{3a95c57d-e7ba-4d34-bf8b-3a06b1603b88}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\05. Loaders\02. Map">
+      <UniqueIdentifier>{8bbb9df3-cf2b-4517-8da7-058ce5ea89d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Render\05. Loaders\03. Spine">
+      <UniqueIdentifier>{126411f4-db78-4c1c-88cc-394948b9c023}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="06. World\01. World">
+      <UniqueIdentifier>{e0013ba0-ac0f-4677-ad54-aceb412a3b13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="06. World\02. Map">
+      <UniqueIdentifier>{d4625965-5a1f-400a-a3e7-9d6f9df84674}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="07. Animation\01. Flipbook">
+      <UniqueIdentifier>{ba7691fd-5fb7-4d06-97d1-d68628070c9f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="07. Animation\02. StateMachine">
+      <UniqueIdentifier>{2b7240fa-239e-4f9f-89bd-b0a4ca2dbe44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="07. Animation\03. Notify">
+      <UniqueIdentifier>{9704372f-6b4a-44bb-adf5-e4c73fdd93ea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="07. Animation\04. Spine">
+      <UniqueIdentifier>{f866deef-5f6c-42d3-bcb9-1d53cd0b493f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="08. Physics\01. Shapes">
+      <UniqueIdentifier>{1474b363-c0c2-4308-852e-bbe7958e5983}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="08. Physics\02. Components">
+      <UniqueIdentifier>{3f9adc59-f8ac-4a81-8640-1f5c89e8d23f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="08. Physics\03. World">
+      <UniqueIdentifier>{4178ce6c-87ac-4fff-bde4-9e62b4879332}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="08. Physics\04. Terrain">
+      <UniqueIdentifier>{aa2f7823-27cf-4ba5-b93d-9d003b9037a4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="08. Physics\02. Components\01. Collision">
+      <UniqueIdentifier>{1f2b1a00-4032-42e2-b925-b211949cbea0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="08. Physics\02. Components\02. Body">
+      <UniqueIdentifier>{a783c1a8-0080-4acb-b18f-17c27c319664}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="08. Physics\02. Components\03. Climbing">
+      <UniqueIdentifier>{ea20a6c1-0828-4b27-854e-1799bf1fba3b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="09. Input\01. Types">
+      <UniqueIdentifier>{ae044ee1-6ca4-45c2-910d-2fe543f10d1a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="09. Input\02. PlayerInput">
+      <UniqueIdentifier>{2126a233-d8c8-4dbc-96f9-74578c1dbc78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="09. Input\03. Bindings">
+      <UniqueIdentifier>{732a23ba-643a-44ce-980f-da36d131c4e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="10. Audio\01. Assets">
+      <UniqueIdentifier>{358c7572-8e44-4d63-9ccb-4063c770e899}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="10. Audio\02. Playback">
+      <UniqueIdentifier>{aaf5688e-9056-499c-80d4-11cf226a7c26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="10. Audio\03. Components">
+      <UniqueIdentifier>{376e3b99-a6cd-46e4-a234-b392139ba8b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="10. Audio\04. WZ">
+      <UniqueIdentifier>{dbd8c674-326d-4c6f-a09b-29ae690cd8ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="11. UI\01. Types">
+      <UniqueIdentifier>{d4ef59ee-c4ac-43ed-a883-a83fe028d14e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="11. UI\02. Widgets">
+      <UniqueIdentifier>{f464a09f-59b8-48b2-aa42-455c1b2114ec}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="11. UI\03. Layout">
+      <UniqueIdentifier>{30ce0ecf-1750-4036-b53a-bdcb73f12522}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="11. UI\04. Viewport">
+      <UniqueIdentifier>{111e744d-26a0-4792-98d7-df1aad7aaee1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="11. UI\05. Loaders">
+      <UniqueIdentifier>{b696098e-e9a5-472e-bca5-838cce78aefc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="11. UI\06. Text">
+      <UniqueIdentifier>{8595cd2b-0d45-484d-9d45-a9c233e27608}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="12. Resource">
+      <UniqueIdentifier>{6e6a53c8-f8f1-42ca-931e-3d540fc1d5f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="06. World\03. Level">
+      <UniqueIdentifier>{2c26656d-9cf8-418c-8749-cf46ccd452e0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine.h">
@@ -183,30 +321,6 @@
     <ClInclude Include="Core\SmartPointer\TSharedRef.h">
       <Filter>01. Core\07. SmartPointer</Filter>
     </ClInclude>
-    <ClInclude Include="Object\CastTemplates.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Object\ObjectMacros.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Object\UActorComponent.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Object\TSubclassOf.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Object\AActor.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Object\USceneComponent.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Object\UObject.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Object\UClass.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
     <ClInclude Include="Timer\FTimerDelegate.h">
       <Filter>03. Timer</Filter>
     </ClInclude>
@@ -215,30 +329,6 @@
     </ClInclude>
     <ClInclude Include="Timer\FTimerManager.h">
       <Filter>03. Timer</Filter>
-    </ClInclude>
-    <ClInclude Include="Ability\AbilityTypes.h">
-      <Filter>04. Ability</Filter>
-    </ClInclude>
-    <ClInclude Include="Ability\FGameplayAttribute.h">
-      <Filter>04. Ability</Filter>
-    </ClInclude>
-    <ClInclude Include="Ability\UGameplayEffect.h">
-      <Filter>04. Ability</Filter>
-    </ClInclude>
-    <ClInclude Include="Ability\UGameplayAbility.h">
-      <Filter>04. Ability</Filter>
-    </ClInclude>
-    <ClInclude Include="Ability\UAttributeSet.h">
-      <Filter>04. Ability</Filter>
-    </ClInclude>
-    <ClInclude Include="Ability\UAbilitySystemComponent.h">
-      <Filter>04. Ability</Filter>
-    </ClInclude>
-    <ClInclude Include="Ability\FGameplayTagContainer.h">
-      <Filter>04. Ability</Filter>
-    </ClInclude>
-    <ClInclude Include="Ability\FGameplayTag.h">
-      <Filter>04. Ability</Filter>
     </ClInclude>
     <ClInclude Include="Core\String\FNamePool.h">
       <Filter>01. Core\05. String</Filter>
@@ -249,182 +339,236 @@
     <ClInclude Include="Core\Containers\TSparseArray.h">
       <Filter>01. Core\03. Containers</Filter>
     </ClInclude>
-    <ClInclude Include="Render\DXDevice.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\DXSwapChain.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\FCamera2D.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\RenderQueue.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\SpriteBatch.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\WzTextureLoader.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\FHitFlash.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\FDamagePopup.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\FScreenFade.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\FDamageFont.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="Object\ACharacter.h">
-      <Filter>02. Object</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\USpriteComponent.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="World\UWorld.h">
-      <Filter>06. World</Filter>
-    </ClInclude>
-    <ClInclude Include="Animation\UFlipbookComponent.h">
-      <Filter>07. Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Animation\UAnimNotify.h">
-      <Filter>07. Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Animation\UAnimStateMachine.h">
-      <Filter>07. Animation</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\CollisionTypes.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\PhysicsWorld.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\UBoxCollision.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\UCircleCollision.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\UPrimitiveComponent.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\URigidbody.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\FFoothold.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\FOrientedBox2D.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics\UClimbableComponent.h">
-      <Filter>08. Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="Render\WzMapLoader.h">
-      <Filter>05. Render</Filter>
-    </ClInclude>
-    <ClInclude Include="World\FMapLoader.h">
-      <Filter>06. World</Filter>
-    </ClInclude>
-    <ClInclude Include="World\FMapScene.h">
-      <Filter>06. World</Filter>
-    </ClInclude>
     <ClInclude Include="EngineLoop.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="UGameInstance.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="Input\InputDelegates.h">
-      <Filter>09. Input</Filter>
+    <ClInclude Include="Object\UObject.h">
+      <Filter>02. Object\01. TypeSystem</Filter>
     </ClInclude>
-    <ClInclude Include="Input\UInputComponent.h">
-      <Filter>09. Input</Filter>
+    <ClInclude Include="Object\UClass.h">
+      <Filter>02. Object\01. TypeSystem</Filter>
     </ClInclude>
-    <ClInclude Include="Input\InputTypes.h">
-      <Filter>09. Input</Filter>
+    <ClInclude Include="Object\TSubclassOf.h">
+      <Filter>02. Object\01. TypeSystem</Filter>
     </ClInclude>
-    <ClInclude Include="Input\UPlayerInput.h">
-      <Filter>09. Input</Filter>
+    <ClInclude Include="Object\ObjectMacros.h">
+      <Filter>02. Object\01. TypeSystem</Filter>
+    </ClInclude>
+    <ClInclude Include="Object\CastTemplates.h">
+      <Filter>02. Object\01. TypeSystem</Filter>
+    </ClInclude>
+    <ClInclude Include="Object\AActor.h">
+      <Filter>02. Object\02. Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Object\ACharacter.h">
+      <Filter>02. Object\02. Actors</Filter>
     </ClInclude>
     <ClInclude Include="Object\APlayerController.h">
-      <Filter>02. Object</Filter>
+      <Filter>02. Object\02. Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Animation\USpineComponent.h">
-      <Filter>07. Animation</Filter>
+    <ClInclude Include="Object\UActorComponent.h">
+      <Filter>02. Object\03. Components</Filter>
     </ClInclude>
-    <ClInclude Include="Render\WzSpineAnimation.h">
-      <Filter>05. Render</Filter>
+    <ClInclude Include="Object\USceneComponent.h">
+      <Filter>02. Object\03. Components</Filter>
     </ClInclude>
-    <ClInclude Include="Animation\UFlipbook.h">
-      <Filter>07. Animation</Filter>
+    <ClInclude Include="Ability\FGameplayAttribute.h">
+      <Filter>04. Ability\02. Attributes</Filter>
     </ClInclude>
-    <ClInclude Include="Render\TextureLoader.h">
-      <Filter>05. Render</Filter>
+    <ClInclude Include="Ability\UAttributeSet.h">
+      <Filter>04. Ability\02. Attributes</Filter>
     </ClInclude>
-    <ClInclude Include="Audio\AudioTypes.h">
-      <Filter>10. Audio</Filter>
+    <ClInclude Include="Ability\AbilityTypes.h">
+      <Filter>04. Ability\01. Types</Filter>
     </ClInclude>
-    <ClInclude Include="Audio\USoundWave.h">
-      <Filter>10. Audio</Filter>
+    <ClInclude Include="Ability\FGameplayTag.h">
+      <Filter>04. Ability\03. Tags</Filter>
     </ClInclude>
-    <ClInclude Include="Audio\FAudioManager.h">
-      <Filter>10. Audio</Filter>
+    <ClInclude Include="Ability\FGameplayTagContainer.h">
+      <Filter>04. Ability\03. Tags</Filter>
     </ClInclude>
-    <ClInclude Include="Audio\UAudioComponent.h">
-      <Filter>10. Audio</Filter>
+    <ClInclude Include="Ability\UGameplayEffect.h">
+      <Filter>04. Ability\04. Effects</Filter>
     </ClInclude>
-    <ClInclude Include="Audio\WzSoundLoader.h">
-      <Filter>10. Audio</Filter>
+    <ClInclude Include="Ability\UGameplayAbility.h">
+      <Filter>04. Ability\05. Abilities</Filter>
     </ClInclude>
-    <ClInclude Include="UI\FSlateBrush.h">
-      <Filter>11. UI</Filter>
+    <ClInclude Include="Ability\UAbilitySystemComponent.h">
+      <Filter>04. Ability\06. Components</Filter>
     </ClInclude>
-    <ClInclude Include="UI\UWidget.h">
-      <Filter>11. UI</Filter>
+    <ClInclude Include="Render\DXDevice.h">
+      <Filter>05. Render\01. Device</Filter>
     </ClInclude>
-    <ClInclude Include="UI\WidgetTypes.h">
-      <Filter>11. UI</Filter>
+    <ClInclude Include="Render\FCamera2D.h">
+      <Filter>05. Render\02. Camera</Filter>
     </ClInclude>
-    <ClInclude Include="UI\UCanvasPanelSlot.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\UCanvasPanel.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\FUIViewport.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\UImage.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\UProgressBar.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\UUserWidget.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\WzUIBrushLoader.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\FUITextRenderer.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\TextTypes.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\UTextBlock.h">
-      <Filter>11. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\UImageFont.h">
-      <Filter>11. UI</Filter>
+    <ClInclude Include="Render\DXSwapChain.h">
+      <Filter>05. Render\01. Device</Filter>
     </ClInclude>
     <ClInclude Include="Render\FDebugDraw.h">
-      <Filter>05. Render</Filter>
+      <Filter>05. Render\03. Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\RenderQueue.h">
+      <Filter>05. Render\03. Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\USpriteComponent.h">
+      <Filter>05. Render\04. Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\SpriteBatch.h">
+      <Filter>05. Render\03. Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\TextureLoader.h">
+      <Filter>05. Render\05. Loaders\01. Images</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\WzTextureLoader.h">
+      <Filter>05. Render\05. Loaders\01. Images</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\WzMapLoader.h">
+      <Filter>05. Render\05. Loaders\02. Map</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\WzSpineAnimation.h">
+      <Filter>05. Render\05. Loaders\03. Spine</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\FDamageFont.h">
+      <Filter>05. Render\06. Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\FDamagePopup.h">
+      <Filter>05. Render\06. Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\FHitFlash.h">
+      <Filter>05. Render\06. Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\FScreenFade.h">
+      <Filter>05. Render\06. Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="World\UWorld.h">
+      <Filter>06. World\01. World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\FMapLoader.h">
+      <Filter>06. World\02. Map</Filter>
+    </ClInclude>
+    <ClInclude Include="World\FMapScene.h">
+      <Filter>06. World\02. Map</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\UFlipbook.h">
+      <Filter>07. Animation\01. Flipbook</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\UFlipbookComponent.h">
+      <Filter>07. Animation\01. Flipbook</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\UAnimStateMachine.h">
+      <Filter>07. Animation\02. StateMachine</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\UAnimNotify.h">
+      <Filter>07. Animation\03. Notify</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation\USpineComponent.h">
+      <Filter>07. Animation\04. Spine</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\CollisionTypes.h">
+      <Filter>08. Physics\01. Shapes</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\FOrientedBox2D.h">
+      <Filter>08. Physics\01. Shapes</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\UBoxCollision.h">
+      <Filter>08. Physics\02. Components\01. Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\UCircleCollision.h">
+      <Filter>08. Physics\02. Components\01. Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\UPrimitiveComponent.h">
+      <Filter>08. Physics\02. Components\01. Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\URigidbody.h">
+      <Filter>08. Physics\02. Components\02. Body</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\UClimbableComponent.h">
+      <Filter>08. Physics\02. Components\03. Climbing</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\PhysicsWorld.h">
+      <Filter>08. Physics\03. World</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\FFoothold.h">
+      <Filter>08. Physics\04. Terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\InputTypes.h">
+      <Filter>09. Input\01. Types</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\InputDelegates.h">
+      <Filter>09. Input\01. Types</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\UPlayerInput.h">
+      <Filter>09. Input\02. PlayerInput</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\UInputComponent.h">
+      <Filter>09. Input\03. Bindings</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\USoundWave.h">
+      <Filter>10. Audio\01. Assets</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AudioTypes.h">
+      <Filter>10. Audio\02. Playback</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\FAudioManager.h">
+      <Filter>10. Audio\02. Playback</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\UAudioComponent.h">
+      <Filter>10. Audio\03. Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\WzSoundLoader.h">
+      <Filter>10. Audio\04. WZ</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\FSlateBrush.h">
+      <Filter>11. UI\01. Types</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\TextTypes.h">
+      <Filter>11. UI\01. Types</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\WidgetTypes.h">
+      <Filter>11. UI\01. Types</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UImage.h">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UProgressBar.h">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UTextBlock.h">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UUserWidget.h">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UWidget.h">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UCanvasPanel.h">
+      <Filter>11. UI\03. Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UCanvasPanelSlot.h">
+      <Filter>11. UI\03. Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\FUIViewport.h">
+      <Filter>11. UI\04. Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\WzUIBrushLoader.h">
+      <Filter>11. UI\05. Loaders</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\FUITextRenderer.h">
+      <Filter>11. UI\06. Text</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\UImageFont.h">
+      <Filter>11. UI\06. Text</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\FResourceManager.h">
+      <Filter>12. Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="World\ULevel.h">
+      <Filter>06. World\03. Level</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -494,41 +638,8 @@
     <ClCompile Include="Core\Logging\FLogger.cpp">
       <Filter>01. Core\06. Logging</Filter>
     </ClCompile>
-    <ClCompile Include="Object\AActor.cpp">
-      <Filter>02. Object</Filter>
-    </ClCompile>
-    <ClCompile Include="Object\UActorComponent.cpp">
-      <Filter>02. Object</Filter>
-    </ClCompile>
-    <ClCompile Include="Object\USceneComponent.cpp">
-      <Filter>02. Object</Filter>
-    </ClCompile>
-    <ClCompile Include="Object\UObject.cpp">
-      <Filter>02. Object</Filter>
-    </ClCompile>
-    <ClCompile Include="Object\UClass.cpp">
-      <Filter>02. Object</Filter>
-    </ClCompile>
     <ClCompile Include="Timer\FTimerManager.cpp">
       <Filter>03. Timer</Filter>
-    </ClCompile>
-    <ClCompile Include="Ability\UGameplayEffect.cpp">
-      <Filter>04. Ability</Filter>
-    </ClCompile>
-    <ClCompile Include="Ability\UGameplayAbility.cpp">
-      <Filter>04. Ability</Filter>
-    </ClCompile>
-    <ClCompile Include="Ability\UAbilitySystemComponent.cpp">
-      <Filter>04. Ability</Filter>
-    </ClCompile>
-    <ClCompile Include="Ability\FGameplayTagContainer.cpp">
-      <Filter>04. Ability</Filter>
-    </ClCompile>
-    <ClCompile Include="Ability\FGameplayTag.cpp">
-      <Filter>04. Ability</Filter>
-    </ClCompile>
-    <ClCompile Include="Ability\UAttributeSet.cpp">
-      <Filter>04. Ability</Filter>
     </ClCompile>
     <ClCompile Include="Core\String\FNamePool.cpp">
       <Filter>01. Core\05. String</Filter>
@@ -536,176 +647,215 @@
     <ClCompile Include="Core\Memory\FMallocBinned.cpp">
       <Filter>01. Core\01. Memory</Filter>
     </ClCompile>
-    <ClCompile Include="Render\DXDevice.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\DXSwapChain.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\RenderQueue.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\SpriteBatch.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\FCamera2D.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\WzTextureLoader.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\FHitFlash.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\FDamagePopup.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\FScreenFade.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\FDamageFont.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="Object\ACharacter.cpp">
-      <Filter>02. Object</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\USpriteComponent.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="World\UWorld.cpp">
-      <Filter>06. World</Filter>
-    </ClCompile>
-    <ClCompile Include="Animation\UFlipbookComponent.cpp">
-      <Filter>07. Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Animation\UAnimStateMachine.cpp">
-      <Filter>07. Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Animation\UAnimNotify.cpp">
-      <Filter>07. Animation</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\CollisionTypes.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\PhysicsWorld.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\UBoxCollision.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\UCircleCollision.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\UPrimitiveComponent.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\URigidbody.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\FFoothold.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\FOrientedBox2D.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Physics\UClimbableComponent.cpp">
-      <Filter>08. Physics</Filter>
-    </ClCompile>
-    <ClCompile Include="Render\WzMapLoader.cpp">
-      <Filter>05. Render</Filter>
-    </ClCompile>
-    <ClCompile Include="World\FMapLoader.cpp">
-      <Filter>06. World</Filter>
-    </ClCompile>
-    <ClCompile Include="World\FMapScene.cpp">
-      <Filter>06. World</Filter>
-    </ClCompile>
     <ClCompile Include="EngineLoop.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="UGameInstance.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Input\UInputComponent.cpp">
-      <Filter>09. Input</Filter>
+    <ClCompile Include="Object\UObject.cpp">
+      <Filter>02. Object\01. TypeSystem</Filter>
     </ClCompile>
-    <ClCompile Include="Input\UPlayerInput.cpp">
-      <Filter>09. Input</Filter>
+    <ClCompile Include="Object\UClass.cpp">
+      <Filter>02. Object\01. TypeSystem</Filter>
+    </ClCompile>
+    <ClCompile Include="Object\AActor.cpp">
+      <Filter>02. Object\02. Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Object\ACharacter.cpp">
+      <Filter>02. Object\02. Actors</Filter>
     </ClCompile>
     <ClCompile Include="Object\APlayerController.cpp">
-      <Filter>02. Object</Filter>
+      <Filter>02. Object\02. Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Animation\USpineComponent.cpp">
-      <Filter>07. Animation</Filter>
+    <ClCompile Include="Object\UActorComponent.cpp">
+      <Filter>02. Object\03. Components</Filter>
     </ClCompile>
-    <ClCompile Include="Render\WzSpineAnimation.cpp">
-      <Filter>05. Render</Filter>
+    <ClCompile Include="Object\USceneComponent.cpp">
+      <Filter>02. Object\03. Components</Filter>
     </ClCompile>
-    <ClCompile Include="Animation\UFlipbook.cpp">
-      <Filter>07. Animation</Filter>
+    <ClCompile Include="Ability\UAttributeSet.cpp">
+      <Filter>04. Ability\02. Attributes</Filter>
     </ClCompile>
-    <ClCompile Include="Render\TextureLoader.cpp">
-      <Filter>05. Render</Filter>
+    <ClCompile Include="Ability\FGameplayTag.cpp">
+      <Filter>04. Ability\03. Tags</Filter>
     </ClCompile>
-    <ClCompile Include="Audio\USoundWave.cpp">
-      <Filter>10. Audio</Filter>
+    <ClCompile Include="Ability\FGameplayTagContainer.cpp">
+      <Filter>04. Ability\03. Tags</Filter>
     </ClCompile>
-    <ClCompile Include="Audio\FAudioManager.cpp">
-      <Filter>10. Audio</Filter>
+    <ClCompile Include="Ability\UGameplayEffect.cpp">
+      <Filter>04. Ability\04. Effects</Filter>
     </ClCompile>
-    <ClCompile Include="Audio\UAudioComponent.cpp">
-      <Filter>10. Audio</Filter>
+    <ClCompile Include="Ability\UGameplayAbility.cpp">
+      <Filter>04. Ability\05. Abilities</Filter>
     </ClCompile>
-    <ClCompile Include="Audio\WzSoundLoader.cpp">
-      <Filter>10. Audio</Filter>
+    <ClCompile Include="Ability\UAbilitySystemComponent.cpp">
+      <Filter>04. Ability\06. Components</Filter>
     </ClCompile>
-    <ClCompile Include="Audio\AudioTypes.cpp">
-      <Filter>10. Audio</Filter>
+    <ClCompile Include="Render\DXDevice.cpp">
+      <Filter>05. Render\01. Device</Filter>
     </ClCompile>
-    <ClCompile Include="UI\FSlateBrush.cpp">
-      <Filter>11. UI</Filter>
+    <ClCompile Include="Render\DXSwapChain.cpp">
+      <Filter>05. Render\01. Device</Filter>
     </ClCompile>
-    <ClCompile Include="UI\UWidget.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\WidgetTypes.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\UCanvasPanelSlot.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\UCanvasPanel.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\FUIViewport.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\UImage.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\UProgressBar.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\UUserWidget.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\WzUIBrushLoader.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\FUITextRenderer.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\TextTypes.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\UTextBlock.cpp">
-      <Filter>11. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\UImageFont.cpp">
-      <Filter>11. UI</Filter>
+    <ClCompile Include="Render\FCamera2D.cpp">
+      <Filter>05. Render\02. Camera</Filter>
     </ClCompile>
     <ClCompile Include="Render\FDebugDraw.cpp">
-      <Filter>05. Render</Filter>
+      <Filter>05. Render\03. Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\RenderQueue.cpp">
+      <Filter>05. Render\03. Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\SpriteBatch.cpp">
+      <Filter>05. Render\03. Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\USpriteComponent.cpp">
+      <Filter>05. Render\04. Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\TextureLoader.cpp">
+      <Filter>05. Render\05. Loaders\01. Images</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\WzTextureLoader.cpp">
+      <Filter>05. Render\05. Loaders\01. Images</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\WzMapLoader.cpp">
+      <Filter>05. Render\05. Loaders\02. Map</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\WzSpineAnimation.cpp">
+      <Filter>05. Render\05. Loaders\03. Spine</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\FDamageFont.cpp">
+      <Filter>05. Render\06. Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\FDamagePopup.cpp">
+      <Filter>05. Render\06. Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\FHitFlash.cpp">
+      <Filter>05. Render\06. Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\FScreenFade.cpp">
+      <Filter>05. Render\06. Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="World\UWorld.cpp">
+      <Filter>06. World\01. World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\FMapLoader.cpp">
+      <Filter>06. World\02. Map</Filter>
+    </ClCompile>
+    <ClCompile Include="World\FMapScene.cpp">
+      <Filter>06. World\02. Map</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\UFlipbook.cpp">
+      <Filter>07. Animation\01. Flipbook</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\UFlipbookComponent.cpp">
+      <Filter>07. Animation\01. Flipbook</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\UAnimStateMachine.cpp">
+      <Filter>07. Animation\02. StateMachine</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\UAnimNotify.cpp">
+      <Filter>07. Animation\03. Notify</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation\USpineComponent.cpp">
+      <Filter>07. Animation\04. Spine</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\CollisionTypes.cpp">
+      <Filter>08. Physics\01. Shapes</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\FOrientedBox2D.cpp">
+      <Filter>08. Physics\01. Shapes</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\UBoxCollision.cpp">
+      <Filter>08. Physics\02. Components\01. Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\UCircleCollision.cpp">
+      <Filter>08. Physics\02. Components\01. Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\UPrimitiveComponent.cpp">
+      <Filter>08. Physics\02. Components\01. Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\URigidbody.cpp">
+      <Filter>08. Physics\02. Components\02. Body</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\UClimbableComponent.cpp">
+      <Filter>08. Physics\02. Components\03. Climbing</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\PhysicsWorld.cpp">
+      <Filter>08. Physics\03. World</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\FFoothold.cpp">
+      <Filter>08. Physics\04. Terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="Input\UPlayerInput.cpp">
+      <Filter>09. Input\02. PlayerInput</Filter>
+    </ClCompile>
+    <ClCompile Include="Input\UInputComponent.cpp">
+      <Filter>09. Input\03. Bindings</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\USoundWave.cpp">
+      <Filter>10. Audio\01. Assets</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AudioTypes.cpp">
+      <Filter>10. Audio\02. Playback</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\FAudioManager.cpp">
+      <Filter>10. Audio\02. Playback</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\UAudioComponent.cpp">
+      <Filter>10. Audio\03. Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\WzSoundLoader.cpp">
+      <Filter>10. Audio\04. WZ</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\FSlateBrush.cpp">
+      <Filter>11. UI\01. Types</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\TextTypes.cpp">
+      <Filter>11. UI\01. Types</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\WidgetTypes.cpp">
+      <Filter>11. UI\01. Types</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UImage.cpp">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UProgressBar.cpp">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UTextBlock.cpp">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UUserWidget.cpp">
+      <Filter>11. UI\02. Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UWidget.cpp">
+      <Filter>11. UI\03. Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UCanvasPanel.cpp">
+      <Filter>11. UI\03. Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UCanvasPanelSlot.cpp">
+      <Filter>11. UI\03. Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\FUIViewport.cpp">
+      <Filter>11. UI\04. Viewport</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\WzUIBrushLoader.cpp">
+      <Filter>11. UI\05. Loaders</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\FUITextRenderer.cpp">
+      <Filter>11. UI\06. Text</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\UImageFont.cpp">
+      <Filter>11. UI\06. Text</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\FResourceManager.cpp">
+      <Filter>12. Resource</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ULevel.cpp">
+      <Filter>06. World\03. Level</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

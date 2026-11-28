@@ -38,25 +38,42 @@ bool UGameplayAbility::CanActivate(UAbilitySystemComponent* ASC) const
         }
     }
 
+    return CheckCost(ASC);
+}
+
+bool UGameplayAbility::CheckCost(UAbilitySystemComponent* pASC) const
+{
+    return pASC && (!m_pCostEffect || pASC->CanApplyAttributeModifiers(m_pCostEffect));
+}
+
+bool UGameplayAbility::CommitAbilityCost(UAbilitySystemComponent* pASC)
+{
+    if (!pASC || !CheckCost(pASC))
+    {
+        return false;
+    }
+
+    return !m_pCostEffect || pASC->ApplyCostGameplayEffect(m_pCostEffect);
+}
+
+bool UGameplayAbility::CommitAbility(UAbilitySystemComponent* pASC)
+{
+    if (!CanActivate(pASC) || !CommitAbilityCost(pASC))
+    {
+        return false;
+    }
+
+    if (m_pCooldownEffect)
+    {
+        pASC->ApplyGameplayEffect(m_pCooldownEffect);
+    }
+
     return true;
 }
 
 void UGameplayAbility::ActivateAbility(UAbilitySystemComponent* ASC)
 {
-    if (!ASC)
-    {
-        return;
-    }
-
-    if (m_pCostEffect)
-    {
-        ASC->ApplyGameplayEffect(m_pCostEffect);
-    }
-
-    if (m_pCooldownEffect)
-    {
-        ASC->ApplyGameplayEffect(m_pCooldownEffect);
-    }
+    CommitAbility(ASC);
 }
 
 void UGameplayAbility::EndAbility(UAbilitySystemComponent* ASC)

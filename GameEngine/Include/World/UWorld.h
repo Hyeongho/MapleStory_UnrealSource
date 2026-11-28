@@ -3,12 +3,15 @@
 #include "Object/UObject.h"
 #include "Object/AActor.h"
 #include "Core/Containers/TArray.h"
+#include "Core/SmartPointer/TSharedPtr.h"
 #include "Core/Templates/TypeTraits.h"
 #include "Physics/PhysicsWorld.h"
 
 class FRenderQueue;
 class FMapScene;
 class APlayerController;
+class UEngine;
+class ULevel;
 
 class UWorld :
     public UObject
@@ -43,6 +46,12 @@ public:
 	// 월드 갱신 / 렌더링 — 맵 씬이 있는 경우에만 함께 처리한다.
 	virtual void Tick(float DeltaTime) override;
 	void Render(FRenderQueue& Queue);
+
+	// 프레임 갱신 밖에서 활성 레벨 하나를 연결한다. 비어 있는 월드 씬에서 시작한다.
+	bool LoadLevel(UEngine& Engine, const TSharedPtr<ULevel>& Level);
+	void UnloadLevel();
+	ULevel* GetActiveLevel();
+	const ULevel* GetActiveLevel() const;
 
 	// 선택적 맵 씬 관리 — 일반 월드와 물리 테스트는 맵 씬 없이 사용할 수 있다.
 	FMapScene& CreateMapScene();
@@ -80,6 +89,9 @@ private:
 	TArray<AActor*> m_Actors;
 	FPhysicsWorld m_PhysicsWorld;
 	FMapScene* m_pMapScene = nullptr; // 월드가 소유하며 맵 로드 시에만 생성한다.
+
+	TSharedPtr<ULevel> m_ActiveLevel;
+	bool m_bChangingLevel = false;
 };
 
 extern UWorld* GWorld;

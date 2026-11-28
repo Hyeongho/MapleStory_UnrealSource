@@ -3,6 +3,7 @@
 #include "Ability/UAttributeSet.h"
 #include "Ability/UGameplayEffect.h"
 #include "Ability/UGameplayAbility.h"
+#include "Core/Containers/TMap.h"
 #include "Core/Math/FMath.h"
 
 UAbilitySystemComponent::UAbilitySystemComponent() : m_pAttributeSet(nullptr)
@@ -133,6 +134,68 @@ bool UAbilitySystemComponent::ApplyGameplayEffect(UGameplayEffect* pEffect)
     return true;
 }
 
+bool UAbilitySystemComponent::CanApplyAttributeModifiers(const UGameplayEffect* pCostEffect) const
+{
+    if (!pCostEffect || pCostEffect->m_DurationType != EGameplayEffectDurationType::Instant || !_finite(pCostEffect->m_Period) || pCostEffect->m_Period != 0.0f)
+    {
+        return false;
+    }
+
+    for (const FGameplayTag& Tag : pCostEffect->m_RequiredTargetTags.GetTags())
+    {
+        if (!HasTag(Tag))
+        {
+            return false;
+        }
+    }
+
+    for (const FGameplayTag& Tag : pCostEffect->m_BlockedTargetTags.GetTags())
+    {
+        if (HasTag(Tag))
+        {
+            return false;
+        }
+    }
+
+    // 같은 속성의 비용을 합산하고, 여러 속성 중 하나라도 부족하면 전부 거부한다.
+    TMap<FName, FGameplayAttribute> PendingAttributes;
+    for (const FGameplayEffectModifier& Modifier : pCostEffect->m_Modifiers)
+    {
+        if (!m_pAttributeSet || Modifier.m_Operation != EGameplayModifierOperation::Add || !_finite(Modifier.m_Magnitude) || Modifier.m_Magnitude > 0.0f)
+        {
+            return false;
+        }
+
+        FGameplayAttribute* pPending = PendingAttributes.Find(Modifier.m_AttributeName);
+
+        if (!pPending)
+        {
+            const FGameplayAttribute* pAttribute = m_pAttributeSet->GetAttribute(Modifier.m_AttributeName);
+            if (!pAttribute || !_finite(pAttribute->m_BaseValue) || !_finite(pAttribute->m_CurrentValue) || !_finite(pAttribute->m_MinValue) || !_finite(pAttribute->m_MaxValue) || pAttribute->m_MinValue > pAttribute->m_MaxValue)
+            {
+                return false;
+            }
+
+            PendingAttributes.Add(Modifier.m_AttributeName, *pAttribute);
+            pPending = PendingAttributes.Find(Modifier.m_AttributeName);
+        }
+
+        const float BaseAfterCost = pPending->m_BaseValue + Modifier.m_Magnitude;
+        const float CurrentAfterCost = pPending->m_CurrentValue + Modifier.m_Magnitude;
+
+        // 실제 적용은 Base를 변경한다. Base 부족분이 Clamp로 사라지는 부분 지불도 막는다.
+        if (!_finite(BaseAfterCost) || !_finite(CurrentAfterCost) || BaseAfterCost < pPending->m_MinValue || BaseAfterCost > pPending->m_MaxValue || CurrentAfterCost < pPending->m_MinValue || CurrentAfterCost > pPending->m_MaxValue)
+        {
+            return false;
+        }
+
+        pPending->m_BaseValue = BaseAfterCost;
+        pPending->m_CurrentValue = CurrentAfterCost;
+    }
+
+    return true;
+}
+
 bool UAbilitySystemComponent::TryStackEffect(UGameplayEffect* pEffect)
 {
     if (pEffect->m_MaxStacks <= 1)
@@ -155,14 +218,26 @@ bool UAbilitySystemComponent::TryStackEffect(UGameplayEffect* pEffect)
     return false;
 }
 
+bool UAbilitySystemComponent::ApplyCostGameplayEffect(UGameplayEffect* pCostEffect)
+{
+    if (!CanApplyAttributeModifiers(pCostEffect))
+    {
+        return false;
+    }
+
+    return ApplyGameplayEffect(pCostEffect);
+}
+
 void UAbilitySystemComponent::RemoveEffectsWithTag(const FGameplayTag& Tag)
 {
     for (int32 i = m_ActiveEffects.Num() - 1; i >= 0; i--)
     {
         UGameplayEffect* pSpec = m_ActiveEffects[i].m_pSpec;
+
         if (pSpec && pSpec->m_GrantedTags.HasTag(Tag))
         {
             const TArray<FGameplayTag>& GrantedTags = pSpec->m_GrantedTags.GetTags();
+
             for (int32 t = 0; t < GrantedTags.Num(); t++)
             {
                 m_ActiveTags.RemoveTag(GrantedTags[t]);
@@ -171,6 +246,7 @@ void UAbilitySystemComponent::RemoveEffectsWithTag(const FGameplayTag& Tag)
             m_ActiveEffects.RemoveAtSwap(i);
         }
     }
+
     RecalculateAttributes();
 }
 
