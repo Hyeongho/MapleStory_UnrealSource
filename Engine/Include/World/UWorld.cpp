@@ -48,6 +48,11 @@ void UWorld::DestroyActor(AActor* Actor)
 	}
 
 	m_Actors.RemoveAtSwap(Index);
+	if (m_ActiveLevel)
+	{
+		m_ActiveLevel->m_ActorIds.Remove(Actor->GetActorId());
+	}
+
 	if (ACharacter* pCharacter = Cast<ACharacter>(Actor))
 	{
 		if (APlayerController* pController = GetFirstPlayerController())

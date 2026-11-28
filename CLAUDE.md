@@ -1184,6 +1184,9 @@ Engine의 `ACharacter`에는 공통 캐릭터 기능을 유지하는 방향이�
 Phase 16 캐릭터, Phase 17 스킬, Phase 18 몬스터/AI, Phase 19 인벤토리,  
 Phase 20 퀘스트/NPC, Phase 21 Save/Load, Phase 22 디자인 패턴
 
+- [x] 최소 전투 연결 — Ctrl 기본 공격 타격 프레임에 테스트 몬스터 피격 박스 검사 및 HP 차감
+- [ ] 사용자 Game 확인 — 공격 범위에 들어온 몬스터의 HP만 공격당 한 번 감소하고 Debug 박스·로그에 반영되는지 확인 (`Docs/ATTACK.md`)
+
 (캐릭터 렌더링·입력·이동·맵 물리 연결은 선행 구현했다.
 실제 Game 플레이어의 스탯/스킬/인벤토리 등 Phase 16 본 작업은 아직 미착수다.)
 

@@ -68,11 +68,12 @@ void UMapleGameInstance::Shutdown()
 void UMapleGameInstance::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	const APlayerController* pController = GetEngine().GetWorld().GetFirstPlayerController();
+	UWorld& World = GetEngine().GetWorld();
+	const APlayerController* pController = World.GetFirstPlayerController();
 	AMapleCharacter* pCharacter = pController ? Cast<AMapleCharacter>(pController->GetCharacter()) : nullptr;
 	if (pCharacter)
 	{
-		pCharacter->UpdateAnimation();
+		pCharacter->UpdateAnimation(World);
 		if (m_HUD)
 		{
 #ifdef _DEBUG

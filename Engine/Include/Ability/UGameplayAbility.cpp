@@ -57,21 +57,23 @@ bool UGameplayAbility::CommitAbilityCost(UAbilitySystemComponent* pASC)
 
 bool UGameplayAbility::CommitAbility(UAbilitySystemComponent* pASC)
 {
-    if (!CanActivate(pASC) || !CommitAbilityCost(pASC))
+    return pASC && CanActivate(pASC) && pASC->CommitAbilityEffects(m_pCostEffect, m_pCooldownEffect);
+}
+
+bool UGameplayAbility::ActivateAbility(UAbilitySystemComponent* pASC)
+{
+    if (!pASC || !CommitAbility(pASC))
     {
         return false;
     }
 
-    if (m_pCooldownEffect)
-    {
-        pASC->ApplyGameplayEffect(m_pCooldownEffect);
-    }
+    OnActivateAbility(pASC);
     return true;
 }
 
-void UGameplayAbility::ActivateAbility(UAbilitySystemComponent* ASC)
+void UGameplayAbility::OnActivateAbility(UAbilitySystemComponent* pASC)
 {
-    CommitAbility(ASC);
+    (void)pASC;
 }
 
 void UGameplayAbility::EndAbility(UAbilitySystemComponent* ASC)

@@ -95,13 +95,15 @@ const float Restored = Character->RestoreMana(10.0f); // 실제 Current 증가�
 Ability의 흐름은 다음과 같다.
 
 ```text
-CanActivate → 태그 조건 + CheckCost (검사만 수행)
-ActivateAbility → CommitAbility
-  → 태그·비용 재검사 → CommitAbilityCost → ApplyCostGameplayEffect
-  → 비용 지불 성공 후 쿨다운 효과 적용
+TryActivateAbility → ActivateAbility → CommitAbility
+  → CanActivate로 활성화 태그와 비용 확인
+  → 비용 사전 검사 → 쿨다운 검사 및 등록 → 비용 차감
+  → 커밋 성공 시 OnActivateAbility 실행
 ```
 
-`CheckCost`와 `CommitAbility`의 역할은 [언리얼의 Ability 실행 흐름](https://dev.epicgames.com/documentation/unreal-engine/using-gameplay-abilities-in-unreal-engine?lang=en-US)을 참고한 최소 구조다. 파생 스킬이 ActivateAbility를 재정의하면 실제 모션·투사체·효과를 시작하기 전에 `CommitAbility(ASC)`가 true인지 확인한다. 기본 ActivateAbility도 CommitAbility를 호출하므로 파생 코드에서 기본 구현 호출과 별도 Commit을 중복 실행하면 안 된다. 스킬 비용을 Commit한 뒤 같은 비용을 ConsumeMana로 다시 차감하지 않는다.
+파생 스킬은 `OnActivateAbility`에서 모션·투사체·효과를 시작한다. 커밋이 거부되면 `ActivateAbility`와 `TryActivateAbility`가 `false`를 반환한다. 비용만 지불하는 호출에는 `CommitAbilityCost`를 사용한다.
+
+쿨다운 효과는 유한한 양수 지속 시간을 가진 Duration 효과여야 한다. 대상 태그 조건에 맞지 않거나 같은 쿨다운 효과가 이미 활성 상태이면 커밋이 거부되고 MP도 유지된다. 여러 능력이 하나의 쿨다운 효과 인스턴스를 공유하면 그 효과가 끝날 때까지 함께 대기한다.
 
 비용 효과는 **Instant, Period=0, 유한한 0 이하 Add 보정**으로 한정한다. 비용 없는 Ability는 `m_pCostEffect=nullptr`로 둔다. Multiply·Override·양수·지속/주기 효과는 자원 차감 비용으로 거부한다. 해당 보정들은 기존 일반 GameplayEffect 경로에서는 그대로 사용할 수 있다. CostEffect의 필수·차단 대상 태그도 검사한다.
 

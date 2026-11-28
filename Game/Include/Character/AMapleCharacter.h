@@ -5,8 +5,10 @@
 #include "Core/Math/FLinearColor.h"
 
 class UAbilitySystemComponent;
+class UAnimNotify;
 class UAudioComponent;
 class USoundWave;
+class UWorld;
 
 // MapleStory 전용 체력·피격 규칙과 아바타 애니메이션을 관리한다.
 class AMapleCharacter : public ACharacter
@@ -23,10 +25,10 @@ public:
 	virtual void EndPlay() override;
 
 	// 아바타 준비와 물리 갱신 이후의 애니메이션 선택
-	// 공격 액션 이름은 Game에서 WZ 리소스에 맞게 지정한다.
+	// 공격 액션과 타격 프레임 번호(0부터 시작)는 Game에서 지정한다.
 	bool InitializeAvatar(FDXDevice& Device, const char* WzPath, const char* LoadoutSpec,
-		const char* AttackActionName = "swingO1");
-	void UpdateAnimation();
+		const char* AttackActionName = "swingO1", int32 AttackHitFrameIndex = 1);
+	void UpdateAnimation(UWorld& World);
 
 	// 공격 모션은 한 번만 재생한다. 사망·공격 중·매달린 상태에서는 시작하지 않는다.
 	bool Attack();
@@ -65,12 +67,23 @@ public:
 protected:
 	// 게임 캐릭터를 확장할 때 아바타 액션을 추가로 등록할 수 있다.
 	bool RegisterAvatarState(FDXDevice& Device, const char* WzPath, const char* LoadoutSpec,
-		FName StateName, const char* ActionName, bool bLoop = true);
+		FName StateName, const char* ActionName, bool bLoop = true,
+		UAnimNotify* pNotify = nullptr, int32 NotifyFrameIndex = 0);
 
 private:
+	friend class UMapleBasicAttackNotify;
+	void QueueBasicAttackHit();
+	void ApplyBasicAttackHit(UWorld& World);
 	void ClearInvulnerability();
 	void UpdateDamageFlash();
 
+	enum class EBasicAttackHitState : uint8
+	{
+		Waiting,
+		Pending,
+		Resolved
+	};
+	EBasicAttackHitState m_BasicAttackHitState = EBasicAttackHitState::Resolved;
 	UAudioComponent* m_pAttackAudio = nullptr; // 액터가 소유하는 컴포넌트.
 
 	// 속성은 이 캐릭터가 소유하며 Ability System은 비소유 참조로 연결한다.

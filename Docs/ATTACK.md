@@ -1,4 +1,4 @@
-# Ctrl 공격 애니메이션
+# Ctrl 기본 공격
 
 ## 입력과 재생 흐름
 
@@ -8,10 +8,10 @@ Debug와 Release에서 모두 사용할 수 있으며 키를 누른 상태로 �
 사용자 선택(2026-11-22)에 따라 기본 Ctrl 공격의 MP 비용은 계속 0이다. MP가 0이어도 기존 공격 조건을 만족하면 실행한다. MP를 소모하는 스킬은 기존 Ability의 CheckCost/CommitAbility 경로를 사용하며, 기본 공격에 임의의 비용을 추가하지 않았다. MP API와 Debug F3/F4/F5 사용법은 Docs/UI_HUD.md를 따른다.
 
 `AMapleCharacter::InitializeAvatar`가 공격 프레임을 공유 UFlipbook 에셋으로 한 번 로딩하고 Attack 상태에 반복 재생 false로 등록한다.
-기본 공격 액션은 원본 AvatarCanvas의 기본 액션 목록에 있는 swingO1이다. 실제 WZ와 장비에 맞게 초기화의 마지막 인자를 지정할 수 있다.
+기본 공격 액션은 `swingO1`이고 타격 프레임의 기본 인덱스는 1이다. 실제 WZ와 장비에 맞게 액션 이름과 프레임 번호를 지정할 수 있다.
 
 ```cpp
-pPlayerCharacter->InitializeAvatar(Device, WzPath, LoadoutSpec, "swingO1");
+pPlayerCharacter->InitializeAvatar(Device, WzPath, LoadoutSpec, "swingO1", 1);
 ```
 
 Attack은 해당 상태로 전환한 뒤 PlayFromStart를 한 번 호출한다. 재생 중인 공격 입력은 무시하며 입력을 예약하지 않는다.
@@ -20,7 +20,13 @@ UpdateAnimation은 공격이 재생되는 동안 Idle/Move/Jump 선택을 보류
 
 사망했거나 로프·사다리에 매달려 있으면 공격을 시작하지 않는다. 공격 도중 매달리거나 사망하거나 외부에서 애니메이션 상태를 바꾸면 공격을 중단한다.
 공격 중에도 기존 이동·점프 입력과 물리 처리는 계속 적용된다. 로딩에 실패한 공격 액션은 경고를 출력하고 재생하지 않는다.
-이번 범위는 공격 모션 재생이며 공격 판정·피해 적용·콤보는 포함하지 않는다. 기존 DLL의 액션별 아바타 추출 API를 사용한다.
+## 타격과 몬스터 피격
+
+공격 Flipbook의 선택된 프레임에 `UAnimNotify`를 붙인다. 프레임이 하나면 0번에 붙이고, 시작 프레임의 알림은 `Attack()`에서 전달한다. 알림이 들어온 프레임의 월드 물리 갱신이 끝나면 `UpdateAnimation()`에서 판정을 한 번 실행한다.
+
+기본 공격은 발 위치 기준으로 바라보는 쪽 80, 위쪽 48의 범위를 검사하고 적중한 몬스터마다 HP를 10 줄인다. `UMapleLevel.cpp`의 `MAPLE_TEST_MONSTERS`에서 몬스터별 최대 HP와 피격 박스 반너비·반높이를 설정할 수 있다. 기본값은 HP 100과 반너비 18·반높이 24다. 피격 박스는 이동 충돌과 분리된다. HP가 0이면 피격 박스를 비활성화하고 대기 모션을 회색으로 정지한다.
+
+Debug에서 충돌 표시가 켜져 있으면 판정 순간의 공격 박스와 적중한 피격 박스가 0.25초간 표시된다. 적중은 빨강, 빗나감은 초록이다. `[BasicAttack] hit`에는 대상 액터 ID와 남은 HP가, `resolved`에는 이번 공격의 적중 수가 기록된다.
 
 ## 사용자 확인
 
@@ -29,5 +35,7 @@ UpdateAnimation은 공격이 재생되는 동안 Idle/Move/Jump 선택을 보류
 3. 공격 중 Ctrl을 다시 눌러도 재시작하지 않고, 종료 후 다시 눌렀을 때 0번 프레임부터 재생되는지 확인한다.
 4. 로프·사다리에서는 공격을 시작하지 않고, 공격 중 매달리면 해당 오르기 자세로 바뀌는지 확인한다.
 5. 액션을 로딩하지 못하면 `[PlayerAnimation] avatar action unavailable` 로그와 실제 WZ 액션 이름을 확인한다.
+6. 몬스터 두 마리 중 하나만 공격 박스에 들어오도록 위치를 맞춘다. Ctrl을 한 번 눌렀을 때 `hits=1`이고 해당 몬스터의 `hp=90/100`만 출력되는지 확인한다.
+7. 공격이 닿지 않는 쪽을 보거나 멀리 떨어져 공격하면 `hits=0`인지 확인한다. 몬스터의 HP가 0에 도달한 뒤에도 다시 적중하지 않는지 확인한다.
 
 빌드·실행은 사용자가 수행한다. Test 프로젝트는 변경하지 않는다.

@@ -1,10 +1,27 @@
 #include "EnginePCH.h"
 #include "Character/AMapleCharacter.h"
+#include "Character/AMapleTestMonster.h"
 #include "Ability/UAbilitySystemComponent.h"
 #include "Ability/UGameplayEffect.h"
+#include "Animation/UAnimNotify.h"
 #include "Animation/UAnimStateMachine.h"
+#include "Physics/UBoxCollision.h"
 #include "Physics/URigidbody.h"
 #include "Audio/UAudioComponent.h"
+#include "World/UWorld.h"
+
+class UMapleBasicAttackNotify final : public UAnimNotify
+{
+	DECLARE_CLASS(UMapleBasicAttackNotify, UAnimNotify)
+public:
+	virtual void Notify(AActor* pOwner) override
+	{
+		if (AMapleCharacter* pCharacter = Cast<AMapleCharacter>(pOwner))
+		{
+			pCharacter->QueueBasicAttackHit();
+		}
+	}
+};
 
 AMapleCharacter::AMapleCharacter()
 {
@@ -272,7 +289,7 @@ void AMapleCharacter::UpdateDamageFlash()
 }
 
 bool AMapleCharacter::InitializeAvatar(FDXDevice& Device, const char* WzPath, const char* LoadoutSpec,
-	const char* AttackActionName)
+	const char* AttackActionName, int32 AttackHitFrameIndex)
 {
 	m_bAttacking = false;
 	LoadAvatar(Device, WzPath, LoadoutSpec, "stand1", 0);
@@ -281,7 +298,9 @@ bool AMapleCharacter::InitializeAvatar(FDXDevice& Device, const char* WzPath, co
 	RegisterAvatarState(Device, WzPath, LoadoutSpec, FName(L"Jump"), "jump");
 	RegisterAvatarState(Device, WzPath, LoadoutSpec, FName(L"Ladder"), "ladder");
 	RegisterAvatarState(Device, WzPath, LoadoutSpec, FName(L"Rope"), "rope");
-	RegisterAvatarState(Device, WzPath, LoadoutSpec, FName(L"Attack"), AttackActionName, false);
+	// 프레임은 알림을 비소유 참조하므로 상태 없는 알림 하나를 공유한다.
+	static UMapleBasicAttackNotify AttackHitNotify;
+	RegisterAvatarState(Device, WzPath, LoadoutSpec, FName(L"Attack"), AttackActionName, false, &AttackHitNotify, AttackHitFrameIndex);
 	if (bHasIdle || bHasMove)
 	{
 		GetComponent<UAnimStateMachine>()->SetState(FName(bHasIdle ? L"Idle" : L"Move"));
@@ -290,7 +309,7 @@ bool AMapleCharacter::InitializeAvatar(FDXDevice& Device, const char* WzPath, co
 }
 
 bool AMapleCharacter::RegisterAvatarState(FDXDevice& Device, const char* WzPath, const char* LoadoutSpec,
-	FName StateName, const char* ActionName, bool bLoop)
+	FName StateName, const char* ActionName, bool bLoop, UAnimNotify* pNotify, int32 NotifyFrameIndex)
 {
 	if (!ActionName || !*ActionName)
 	{
@@ -311,6 +330,11 @@ bool AMapleCharacter::RegisterAvatarState(FDXDevice& Device, const char* WzPath,
 	{
 		UE_LOG(LogRenderer, Warning, L"[PlayerAnimation] avatar action unavailable: %hs", ActionName);
 		return false;
+	}
+	if (pNotify)
+	{
+		// 한 프레임뿐인 모션도 0번에서 판정할 수 있다.
+		Frames[FMath::Clamp(NotifyFrameIndex, 0, Frames.Num() - 1)].m_pNotify = pNotify;
 	}
 	TSharedPtr<UFlipbook> Flipbook = UFlipbook::Create(Frames);
 	UAnimStateMachine* pStateMachine = GetComponent<UAnimStateMachine>();
@@ -337,15 +361,76 @@ bool AMapleCharacter::Attack()
 		return false;
 	}
 	pStateMachine->SetState(FName(L"Attack"));
+	m_bAttacking = true;
+	m_BasicAttackHitState = EBasicAttackHitState::Waiting;
 	// 입력 시에만 재생 위치를 되돌리고 이후 프레임 진행은 컴포넌트 Tick에 맡긴다.
 	pFlipbook->PlayFromStart();
-	m_bAttacking = true;
+	// Flipbook Tick은 다음 프레임으로 넘어갈 때 알리므로 시작 프레임의 알림은 여기서 전달한다.
+	const FFlipbookFrame* pFrame = pFlipbook->GetCurrentFrame();
+	if (pFrame && pFrame->m_pNotify)
+	{
+		pFrame->m_pNotify->Notify(this);
+	}
 	// 공격이 실제로 시작된 경우에만 재생한다. 오디오 실패는 공격 진행을 막지 않는다.
 	if (m_pAttackAudio->GetSound())
 	{
 		m_pAttackAudio->Play();
 	}
 	return true;
+}
+
+void AMapleCharacter::QueueBasicAttackHit()
+{
+	if (m_bAttacking && m_BasicAttackHitState == EBasicAttackHitState::Waiting)
+	{
+		m_BasicAttackHitState = EBasicAttackHitState::Pending;
+	}
+}
+
+void AMapleCharacter::ApplyBasicAttackHit(UWorld& World)
+{
+	constexpr float Damage = 10.0f;
+	const FVector2D HalfExtent(40.0f, 24.0f);
+	const float Direction = GetFlipbookComponent()->IsFlippedHorizontal() ? 1.0f : -1.0f;
+	const FVector2D Center = GetLocation() + FVector2D(Direction * HalfExtent.m_X, -HalfExtent.m_Y);
+	// 판정에만 쓰는 임시 도형이다. 액터의 물리 컴포넌트 목록에는 추가하지 않는다.
+	UBoxCollision AttackBox;
+	AttackBox.SetRelativeTransform(FTransform2D(Center, 0.0f, FVector2D(1.0f, 1.0f)));
+	AttackBox.SetBoxExtent(HalfExtent);
+	AttackBox.SetCollisionObjectType(ECollisionChannel::PlayerAttack);
+	AttackBox.SetCollisionMask(CollisionChannelMask(ECollisionChannel::Enemy));
+
+#ifdef _DEBUG
+	constexpr float DebugDuration = 0.25f;
+	FPhysicsWorld& Physics = World.GetPhysicsWorld();
+	int32 HitCount = 0;
+#endif
+	for (AActor* pActor : World.GetActors())
+	{
+		AMapleTestMonster* pMonster = Cast<AMapleTestMonster>(pActor);
+		const UBoxCollision* pHurtbox = pMonster ? pMonster->GetHurtbox() : nullptr;
+		if (!pHurtbox || !AttackBox.Overlaps(*pHurtbox))
+		{
+			continue;
+		}
+
+		const float AppliedDamage = pMonster->TakeDamage(Damage);
+#ifdef _DEBUG
+		if (AppliedDamage > 0.0f)
+		{
+			++HitCount;
+			Physics.AddDebugBounds(pHurtbox->GetWorldBounds(), true, DebugDuration);
+			UE_LOG(LogCore, Log, L"[BasicAttack] hit: attacker=%u target=%u damage=%.0f hp=%.0f/%.0f",
+				GetActorId(), pMonster->GetActorId(), AppliedDamage, pMonster->GetHealth(), pMonster->GetMaxHealth());
+		}
+#else
+		(void)AppliedDamage;
+#endif
+	}
+#ifdef _DEBUG
+	Physics.AddDebugBounds(AttackBox.GetWorldBounds(), HitCount > 0, DebugDuration);
+	UE_LOG(LogCore, Log, L"[BasicAttack] resolved: attacker=%u hits=%d", GetActorId(), HitCount);
+#endif
 }
 
 void AMapleCharacter::SetAttackSound(const TSharedPtr<USoundWave>& Sound)
@@ -358,7 +443,7 @@ bool AMapleCharacter::IsAttacking() const
 	return m_bAttacking;
 }
 
-void AMapleCharacter::UpdateAnimation()
+void AMapleCharacter::UpdateAnimation(UWorld& World)
 {
 	UAnimStateMachine* pStateMachine = GetComponent<UAnimStateMachine>();
 	UFlipbookComponent* pFlipbook = GetFlipbookComponent();
@@ -372,12 +457,20 @@ void AMapleCharacter::UpdateAnimation()
 	{
 		// 공격 완료 전에는 Idle/Move/Jump 선택과 Play 호출로 재생을 덮어쓰지 않는다.
 		// 매달림·사망 또는 외부 상태 변경은 공격을 중단하고 현재 이동 상태로 복귀한다.
-		if (!IsDead() && (!pBody || !pBody->IsClimbing())
-			&& pStateMachine->GetCurrentState() == FName(L"Attack") && pFlipbook->IsPlaying())
+		const bool bAttackActive = !IsDead() && (!pBody || !pBody->IsClimbing())
+			&& pStateMachine->GetCurrentState() == FName(L"Attack");
+		// 프레임을 넘긴 알림을 물리 갱신 뒤 소비한다. 같은 Tick에서 모션이 끝나도 판정한다.
+		if (bAttackActive && m_BasicAttackHitState == EBasicAttackHitState::Pending)
+		{
+			m_BasicAttackHitState = EBasicAttackHitState::Resolved;
+			ApplyBasicAttackHit(World);
+		}
+		if (bAttackActive && pFlipbook->IsPlaying())
 		{
 			return;
 		}
 		m_bAttacking = false;
+		m_BasicAttackHitState = EBasicAttackHitState::Resolved;
 	}
 	FName StateName(L"Idle");
 	if (pBody && pBody->IsClimbing())

@@ -10,6 +10,7 @@ enum class ECollisionChannel : uint8
 	Enemy,
 	Projectile,
 	Trigger,
+	PlayerAttack,
 	Count
 };
 enum class ECollisionShape : uint8

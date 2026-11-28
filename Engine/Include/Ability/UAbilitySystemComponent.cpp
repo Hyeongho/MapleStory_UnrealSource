@@ -129,27 +129,18 @@ bool UAbilitySystemComponent::ApplyGameplayEffect(UGameplayEffect* pEffect)
     return true;
 }
 
+bool UAbilitySystemComponent::MeetsTargetTagRequirements(const UGameplayEffect& Effect) const
+{
+    return m_ActiveTags.HasAllTags(Effect.m_RequiredTargetTags)
+        && !m_ActiveTags.HasAnyTag(Effect.m_BlockedTargetTags);
+}
+
 bool UAbilitySystemComponent::CanApplyAttributeModifiers(const UGameplayEffect* pCostEffect) const
 {
     if (!pCostEffect || pCostEffect->m_DurationType != EGameplayEffectDurationType::Instant
-        || !_finite(pCostEffect->m_Period) || pCostEffect->m_Period != 0.0f)
+        || pCostEffect->m_Period != 0.0f || !MeetsTargetTagRequirements(*pCostEffect))
     {
         return false;
-    }
-
-    for (const FGameplayTag& Tag : pCostEffect->m_RequiredTargetTags.GetTags())
-    {
-        if (!HasTag(Tag))
-        {
-            return false;
-        }
-    }
-    for (const FGameplayTag& Tag : pCostEffect->m_BlockedTargetTags.GetTags())
-    {
-        if (HasTag(Tag))
-        {
-            return false;
-        }
     }
 
     // 같은 속성의 비용을 합산하고, 여러 속성 중 하나라도 부족하면 전부 거부한다.
@@ -198,6 +189,47 @@ bool UAbilitySystemComponent::ApplyCostGameplayEffect(UGameplayEffect* pCostEffe
         return false;
     }
     return ApplyGameplayEffect(pCostEffect);
+}
+
+bool UAbilitySystemComponent::CanApplyCooldownEffect(const UGameplayEffect& Effect) const
+{
+    if (Effect.m_DurationType != EGameplayEffectDurationType::Duration
+        || !_finite(Effect.m_Duration) || Effect.m_Duration <= 0.0f
+        || !_finite(Effect.m_Period) || Effect.m_Period < 0.0f
+        || !MeetsTargetTagRequirements(Effect))
+    {
+        return false;
+    }
+
+    for (const FActiveGameplayEffect& Active : m_ActiveEffects)
+    {
+        if (Active.m_pSpec == &Effect)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool UAbilitySystemComponent::CommitAbilityEffects(const UGameplayEffect* pCostEffect, UGameplayEffect* pCooldownEffect)
+{
+    if (pCostEffect && !CanApplyAttributeModifiers(pCostEffect))
+    {
+        return false;
+    }
+
+    if (pCooldownEffect && (!CanApplyCooldownEffect(*pCooldownEffect) || !ApplyGameplayEffect(pCooldownEffect)))
+    {
+        return false;
+    }
+
+    // 쿨다운 등록은 Base를 바꾸지 않는다. 검사를 마친 비용을 적용하고 현재값을 다시 계산한다.
+    if (pCostEffect)
+    {
+        ApplyModifiersToBase(pCostEffect->m_Modifiers);
+        RecalculateAttributes();
+    }
+    return true;
 }
 
 bool UAbilitySystemComponent::TryStackEffect(UGameplayEffect* pEffect)
@@ -282,19 +314,13 @@ bool UAbilitySystemComponent::TryActivateAbility(int32 SpecIndex)
         return false;
     }
 
-    FGameplayAbilitySpec& Spec = m_GrantedAbilities[SpecIndex];
-    if (!Spec.m_pAbility)
+    UGameplayAbility* pAbility = m_GrantedAbilities[SpecIndex].m_pAbility;
+    if (!pAbility || !pAbility->ActivateAbility(this))
     {
         return false;
     }
 
-    if (!Spec.m_pAbility->CanActivate(this))
-    {
-        return false;
-    }
-
-    Spec.m_bIsActive = true;
-    Spec.m_pAbility->ActivateAbility(this);
+    m_GrantedAbilities[SpecIndex].m_bIsActive = true;
     return true;
 }
 

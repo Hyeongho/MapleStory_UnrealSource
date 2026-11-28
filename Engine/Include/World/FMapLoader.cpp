@@ -97,14 +97,24 @@ void FMapLoader::SpawnAnimatedActor(UWorld& World, FMapScene& Scene, const FWzAn
 	FlipbookComp->Play();
 }
 
-void FMapLoader::LoadMap(FDXDevice& Device, UWorld& World, FCamera2D& Camera, const char* WzPath, const char* MapPath, TArray<FMapFootholdItem>* OutFootholds)
+bool FMapLoader::LoadMap(FDXDevice& Device, UWorld& World, FCamera2D& Camera, const char* WzPath, const char* MapPath, TArray<FMapFootholdItem>* OutFootholds)
 {
-	LoadMap(Device, World, Camera, WzPath, MapPath, FMapLoadOptions(), OutFootholds);
+	return LoadMap(Device, World, Camera, WzPath, MapPath, FMapLoadOptions(), OutFootholds);
 }
 
-void FMapLoader::LoadMap(FDXDevice& Device, UWorld& World, FCamera2D& Camera, const char* WzPath, const char* MapPath,
+bool FMapLoader::LoadMap(FDXDevice& Device, UWorld& World, FCamera2D& Camera, const char* WzPath, const char* MapPath,
 	const FMapLoadOptions& Options, TArray<FMapFootholdItem>* OutFootholds)
 {
+	if (OutFootholds)
+	{
+		OutFootholds->Empty();
+	}
+	if (!WzPath || !*WzPath || !MapPath || !*MapPath)
+	{
+		UE_LOG(LogRenderer, Warning, L"[MapLoader] WZ or map path is empty");
+		return false;
+	}
+
 	FMapScene& OutScene = World.CreateMapScene();
 	OutScene.Clear();
 	Camera.ClearWorldBounds();
@@ -317,8 +327,17 @@ void FMapLoader::LoadMap(FDXDevice& Device, UWorld& World, FCamera2D& Camera, co
 		Anim.ReleaseFrames();
 	}
 
+	if (!OutScene.HasContent())
+	{
+		World.DestroyMapScene();
+		Camera.ClearWorldBounds();
+		UE_LOG(LogRenderer, Warning, L"[MapLoader] no scene data loaded: map=%hs", MapPath);
+		return false;
+	}
+
 	if (OutFootholds)
 	{
-		*OutFootholds = Footholds;
+		*OutFootholds = MoveTemp(Footholds);
 	}
+	return true;
 }

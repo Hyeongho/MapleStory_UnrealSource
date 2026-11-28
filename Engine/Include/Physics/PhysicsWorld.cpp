@@ -571,6 +571,14 @@ void FPhysicsWorld::Tick(float DeltaTime)
 	GatherPrimitives(Primitives);
 
 #ifdef _DEBUG
+	for (int32 i = m_DebugBounds.Num() - 1; i >= 0; --i)
+	{
+		m_DebugBounds[i].m_RemainingTime -= DeltaTime;
+		if (m_DebugBounds[i].m_RemainingTime <= 0.0f)
+		{
+			m_DebugBounds.RemoveAtSwap(i);
+		}
+	}
 	// 스폰이나 외부 위치 변경으로 이미 겹친 상태도 첫 시뮬레이션 전에 기록한다.
 	UpdateDebugClimbOverlaps(Primitives);
 #endif
@@ -635,6 +643,11 @@ void FPhysicsWorld::ConstrainCharacterToBounds(ACharacter& Character, const FRec
 	}
 	const FVector2D Location = Character.GetLocation();
 	const UBoxCollision* Box = Character.GetComponent<UBoxCollision>();
+	// 캐릭터에 붙인 피격 박스는 이동 경계에 사용하는 루트 충돌체가 아니다.
+	if (Box && Box->GetAttachParent())
+	{
+		Box = nullptr;
+	}
 	const FRect Current = Box ? Box->GetWorldBounds() : FRect(Location, Location);
 	const float MinX = Bounds.m_Left + Location.m_X - Current.m_Left;
 	const float MaxX = Bounds.m_Right + Location.m_X - Current.m_Right;
@@ -1206,6 +1219,14 @@ void FPhysicsWorld::FindOverlaps(TArray<FOverlapResult>& OutOverlaps) const
 }
 
 #ifdef _DEBUG
+void FPhysicsWorld::AddDebugBounds(const FRect& Bounds, bool bContact, float Duration)
+{
+	if (_finite(Duration) && Duration > 0.0f)
+	{
+		m_DebugBounds.Add(FTimedDebugBounds{ Bounds, Duration, bContact });
+	}
+}
+
 void FPhysicsWorld::DrawDebug(FDebugDraw& DebugDraw, const FCamera2D& Camera) const
 {
 	TArray<UPrimitiveComponent*> Primitives;
@@ -1348,6 +1369,23 @@ void FPhysicsWorld::DrawDebug(FDebugDraw& DebugDraw, const FCamera2D& Camera) co
 				Previous = Next;
 			}
 		}
+	}
+	for (const FTimedDebugBounds& Entry : m_DebugBounds)
+	{
+		const FRect& Bounds = Entry.m_Bounds;
+		if (!Bounds.Overlaps(Clip))
+		{
+			continue;
+		}
+		const FLinearColor& Color = Entry.m_bContact ? ContactColor : ClearColor;
+		const FVector2D TopLeft(Bounds.m_Left, Bounds.m_Top);
+		const FVector2D TopRight(Bounds.m_Right, Bounds.m_Top);
+		const FVector2D BottomLeft(Bounds.m_Left, Bounds.m_Bottom);
+		const FVector2D BottomRight(Bounds.m_Right, Bounds.m_Bottom);
+		DebugDraw.DrawLine(TopLeft, TopRight, Color, Thickness);
+		DebugDraw.DrawLine(TopRight, BottomRight, Color, Thickness);
+		DebugDraw.DrawLine(BottomRight, BottomLeft, Color, Thickness);
+		DebugDraw.DrawLine(BottomLeft, TopLeft, Color, Thickness);
 	}
 }
 #endif

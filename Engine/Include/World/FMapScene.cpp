@@ -150,6 +150,13 @@ void FMapScene::AddTile(int32 LayerIndex, const FMapTileItem& Item, FWzAnimation
 	m_Tiles.Add(MoveTemp(Entry));
 }
 
+bool FMapScene::HasContent() const
+{
+	return !m_Backs.IsEmpty() || !m_Tiles.IsEmpty() || !m_ActorIds.IsEmpty()
+		|| !m_LadderRopeActorIds.IsEmpty() || !m_PhysicsFootholdIds.IsEmpty()
+		|| !m_PhysicsVerticalFootholdIds.IsEmpty();
+}
+
 bool FMapScene::CalculateCameraBounds(FRect& OutBounds) const
 {
 	OutBounds = FRect();

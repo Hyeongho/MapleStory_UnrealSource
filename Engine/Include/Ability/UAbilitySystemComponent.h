@@ -44,6 +44,12 @@ public:
     virtual void Tick(float DeltaTime) override;
 
 private:
+    friend class UGameplayAbility;
+
+    bool CommitAbilityEffects(const UGameplayEffect* pCostEffect, UGameplayEffect* pCooldownEffect);
+    bool MeetsTargetTagRequirements(const UGameplayEffect& Effect) const;
+    bool CanApplyCooldownEffect(const UGameplayEffect& Effect) const;
+
     UAttributeSet* m_pAttributeSet;
     TArray<FActiveGameplayEffect> m_ActiveEffects;
     TArray<FGameplayAbilitySpec> m_GrantedAbilities;

@@ -2,6 +2,9 @@
 #include "Physics/CollisionTypes.h"
 #include "Core/Containers/TArray.h"
 #include "Physics/FFoothold.h"
+#ifdef _DEBUG
+#include "Core/Math/FRect.h"
+#endif
 
 class UWorld;
 class AActor;
@@ -49,6 +52,8 @@ public:
 	void FindOverlaps(TArray<FOverlapResult>& OutOverlaps) const;
 
 #ifdef _DEBUG
+	// 판정 순간의 범위를 월드 좌표로 일정 시간 표시한다.
+	void AddDebugBounds(const FRect& Bounds, bool bContact, float Duration);
 	// Debug 화면에 실제 충돌 도형과 접촉 상태를 그린다. 빨강은 접촉, 초록은 비접촉이다.
 	void DrawDebug(FDebugDraw& DebugDraw, const FCamera2D& Camera) const;
 #endif
@@ -108,6 +113,14 @@ private:
 	TArray<FVerticalFoothold> m_VerticalFootholds;
 
 #ifdef _DEBUG
+	struct FTimedDebugBounds
+	{
+		FRect m_Bounds;
+		float m_RemainingTime;
+		bool m_bContact;
+	};
+	TArray<FTimedDebugBounds> m_DebugBounds;
+
 	// 포인터 대신 액터 ID와 출력 값을 보관해 액터가 삭제돼도 안전하게 이탈을 기록한다.
 	struct FDebugClimbOverlap
 	{

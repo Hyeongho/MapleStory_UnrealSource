@@ -125,6 +125,12 @@ void UEngine::Shutdown()
 		m_pRenderQueue->Clear();
 	}
 
+	// 월드와 카메라가 유효한 동안 외부에서 보관하는 레벨도 엔진에서 분리한다.
+	if (m_pWorld)
+	{
+		m_pWorld->UnloadLevel();
+	}
+
 	// 큐의 비소유 텍스처 참조를 비운 뒤 위젯과 UI 공통 자원을 정리한다.
 	delete m_pUIViewport;
 	m_pUIViewport = nullptr;
