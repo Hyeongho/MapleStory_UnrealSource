@@ -85,6 +85,8 @@ bool UGameplayAbility::ActivateAbility(UAbilitySystemComponent* ASC)
 
         ASC->m_GrantedAbilities[CandidateIndex].m_bIsActive = true;
     }
+
+    return true;
 }
 
 void UGameplayAbility::EndAbility(UAbilitySystemComponent* ASC)
