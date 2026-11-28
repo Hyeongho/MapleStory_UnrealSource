@@ -24,6 +24,8 @@ public:
 
 	// 발을 기준으로 충돌체를 붙인다. 물리를 쓰지 않는 캐릭터는 기존 직접 이동을 유지한다.
 	void EnablePhysics(const FVector2D& CollisionHalfExtent);
+	// 직접 구성한 강체에 사용할 박스를 지정한다. nullptr이면 기존 루트 박스 선택 규칙을 사용한다.
+	bool SetMovementCollision(UBoxCollision* Box);
 	UBoxCollision* GetMovementCollision() const;
 
 	// 이번 프레임의 이동 방향을 모은 뒤 Tick에서 강체 속도에 반영한다.

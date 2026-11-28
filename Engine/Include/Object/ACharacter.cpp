@@ -32,14 +32,7 @@ void ACharacter::LoadAvatar(FDXDevice& Device, const char* WzPath, const char* L
 
 void ACharacter::SetLocation(const FVector2D& Location)
 {
-	USceneComponent* Root = m_pCollisionComponent ? static_cast<USceneComponent*>(m_pCollisionComponent) : m_pFlipbookComponent;
-	while (Root->GetAttachParent() && Root->GetAttachParent()->GetOwner() == this)
-	{
-		Root = Root->GetAttachParent();
-	}
-	FTransform2D Transform = Root->GetRelativeTransform();
-	Transform.m_Location = Location;
-	Root->SetRelativeTransform(Transform);
+	m_pFlipbookComponent->GetOwnerAttachmentRoot().AddWorldOffset(Location - GetLocation());
 }
 
 FVector2D ACharacter::GetLocation() const
@@ -69,9 +62,31 @@ void ACharacter::EnablePhysics(const FVector2D& CollisionHalfExtent)
 	m_pRigidbody = AddComponent<URigidbody>();
 }
 
+bool ACharacter::SetMovementCollision(UBoxCollision* Box)
+{
+	if (Box && Box->GetOwner() != this)
+	{
+		return false;
+	}
+
+	m_pCollisionComponent = Box;
+	return true;
+}
+
 UBoxCollision* ACharacter::GetMovementCollision() const
 {
-	return m_pCollisionComponent;
+	if (m_pCollisionComponent)
+	{
+		return m_pCollisionComponent;
+	}
+	if (!GetComponent<URigidbody>())
+	{
+		return nullptr;
+	}
+
+	// EnablePhysics를 쓰지 않던 캐릭터의 첫 번째 루트 박스를 유지한다.
+	UBoxCollision* Box = GetComponent<UBoxCollision>();
+	return Box && !Box->GetAttachParent() ? Box : nullptr;
 }
 
 bool ACharacter::CanAcceptMovementInput() const
@@ -81,7 +96,7 @@ bool ACharacter::CanAcceptMovementInput() const
 
 void ACharacter::AddMovementInput(const FVector2D& Direction)
 {
-	if (_finite(Direction.m_X) && _finite(Direction.m_Y))
+	if (CanAcceptMovementInput() && _finite(Direction.m_X) && _finite(Direction.m_Y))
 	{
 		m_PendingMovementInput += Direction;
 	}

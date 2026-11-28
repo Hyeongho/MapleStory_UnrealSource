@@ -96,7 +96,7 @@ private:
 
 #ifdef _DEBUG
 	// 실제 겹침의 진입·이탈만 기록한다. 입력과 오르기 상태에는 영향을 주지 않는다.
-	void UpdateDebugClimbOverlaps(const TArray<FBodyCollision>& Bodies, const TArray<const UClimbableComponent*>& Climbables);
+	void UpdateDebugClimbOverlaps(const TArray<FBodyCollision>& Bodies, const TArray<const UClimbableComponent*>& Climbables, TArray<uint64>& EndedOverlaps);
 #endif
 
 	// 소유 월드 참조

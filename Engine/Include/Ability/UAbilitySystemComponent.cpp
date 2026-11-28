@@ -317,7 +317,21 @@ bool UAbilitySystemComponent::TryActivateAbility(int32 SpecIndex)
     }
 
     UGameplayAbility* pAbility = m_GrantedAbilities[SpecIndex].m_pAbility;
-    return pAbility && pAbility->ActivateAbility(this, SpecIndex);
+    if (!pAbility)
+    {
+        return false;
+    }
+
+    // 중첩 활성화가 끝나면 바깥쪽 호출의 스펙으로 돌아간다.
+    struct FScopedActivationSpec
+    {
+        int32& Index;
+        int32 PreviousIndex;
+        ~FScopedActivationSpec() { Index = PreviousIndex; }
+    };
+    const FScopedActivationSpec Scope{ m_ActivatingSpecIndex, m_ActivatingSpecIndex };
+    m_ActivatingSpecIndex = SpecIndex;
+    return pAbility->ActivateAbility(this);
 }
 
 bool UAbilitySystemComponent::TryActivateAbilityByTag(const FGameplayTag& AbilityTag)

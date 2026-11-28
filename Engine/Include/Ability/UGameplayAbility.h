@@ -26,14 +26,12 @@ public:
     // 비용 지불에 실패하면 자원을 변경하지 않고 false를 반환한다.
     virtual bool CommitAbilityCost(UAbilitySystemComponent* pASC);
     virtual bool CommitAbility(UAbilitySystemComponent* pASC);
-    virtual bool ActivateAbility(UAbilitySystemComponent* pASC) final;
+    // 파생 클래스는 조건에 따라 거부하거나 기본 구현으로 커밋과 활성화를 수행한다.
+    virtual bool ActivateAbility(UAbilitySystemComponent* pASC);
     virtual void EndAbility(UAbilitySystemComponent* ASC);
 
 protected:
     // 비용과 쿨다운이 모두 커밋된 뒤 실제 스킬 처리를 시작한다.
     virtual void OnActivateAbility(UAbilitySystemComponent* pASC);
 
-private:
-    friend class UAbilitySystemComponent;
-    bool ActivateAbility(UAbilitySystemComponent* pASC, int32 SpecIndex);
 };
