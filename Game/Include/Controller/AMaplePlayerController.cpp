@@ -31,10 +31,19 @@ void AMaplePlayerController::SetupInputMappings()
 #ifdef _DEBUG
 	const FName DamageAction(L"DebugDamage");
 	const FName ResetAction(L"DebugResetHealth");
+	const FName ConsumeManaAction(L"DebugConsumeMana");
+	const FName RestoreManaAction(L"DebugRestoreMana");
+	const FName ResetManaAction(L"DebugResetMana");
 	PlayerInput.RemoveActionMappings(DamageAction);
 	PlayerInput.RemoveActionMappings(ResetAction);
+	PlayerInput.RemoveActionMappings(ConsumeManaAction);
+	PlayerInput.RemoveActionMappings(RestoreManaAction);
+	PlayerInput.RemoveActionMappings(ResetManaAction);
 	PlayerInput.AddActionMapping(FInputActionKeyMapping(DamageAction, FKey(VK_F1)));
 	PlayerInput.AddActionMapping(FInputActionKeyMapping(ResetAction, FKey(VK_F2)));
+	PlayerInput.AddActionMapping(FInputActionKeyMapping(ConsumeManaAction, FKey(VK_F3)));
+	PlayerInput.AddActionMapping(FInputActionKeyMapping(RestoreManaAction, FKey(VK_F4)));
+	PlayerInput.AddActionMapping(FInputActionKeyMapping(ResetManaAction, FKey(VK_F5)));
 #endif
 }
 
@@ -47,6 +56,9 @@ void AMaplePlayerController::SetupInputComponent()
 #ifdef _DEBUG
 	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnDebugDamagePressed>(FName(L"DebugDamage"), EInputEvent::Pressed, this);
 	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnDebugResetHealthPressed>(FName(L"DebugResetHealth"), EInputEvent::Pressed, this);
+	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnDebugConsumeManaPressed>(FName(L"DebugConsumeMana"), EInputEvent::Pressed, this);
+	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnDebugRestoreManaPressed>(FName(L"DebugRestoreMana"), EInputEvent::Pressed, this);
+	GetInputComponent().BindAction<AMaplePlayerController, &AMaplePlayerController::OnDebugResetManaPressed>(FName(L"DebugResetMana"), EInputEvent::Pressed, this);
 #endif
 }
 
@@ -90,6 +102,35 @@ void AMaplePlayerController::OnDebugResetHealthPressed()
 	if (AMapleCharacter* pCharacter = Cast<AMapleCharacter>(GetCharacter()))
 	{
 		pCharacter->ResetHealth();
+	}
+}
+
+void AMaplePlayerController::OnDebugConsumeManaPressed()
+{
+	if (AMapleCharacter* pCharacter = Cast<AMapleCharacter>(GetCharacter()))
+	{
+		const bool bConsumed = pCharacter->ConsumeMana(10.0f);
+		UE_LOG(LogCore, Log, L"[Mana] consume: amount=10 success=%d mana=%.0f/%.0f",
+			bConsumed ? 1 : 0, pCharacter->GetMana(), pCharacter->GetMaxMana());
+	}
+}
+
+void AMaplePlayerController::OnDebugRestoreManaPressed()
+{
+	if (AMapleCharacter* pCharacter = Cast<AMapleCharacter>(GetCharacter()))
+	{
+		const float Restored = pCharacter->RestoreMana(10.0f);
+		UE_LOG(LogCore, Log, L"[Mana] restore: amount=%.0f mana=%.0f/%.0f",
+			Restored, pCharacter->GetMana(), pCharacter->GetMaxMana());
+	}
+}
+
+void AMaplePlayerController::OnDebugResetManaPressed()
+{
+	if (AMapleCharacter* pCharacter = Cast<AMapleCharacter>(GetCharacter()))
+	{
+		pCharacter->ResetMana();
+		UE_LOG(LogCore, Log, L"[Mana] reset: mana=%.0f/%.0f", pCharacter->GetMana(), pCharacter->GetMaxMana());
 	}
 }
 #endif

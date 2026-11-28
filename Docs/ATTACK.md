@@ -5,6 +5,8 @@
 `AMaplePlayerController`가 Ctrl(VK_CONTROL)을 Attack 액션에 매핑하고 Pressed 이벤트에서 캐릭터의 Attack을 호출한다.
 Debug와 Release에서 모두 사용할 수 있으며 키를 누른 상태로 유지해도 자동 반복하지 않는다.
 
+사용자 선택(2026-11-22)에 따라 기본 Ctrl 공격의 MP 비용은 계속 0이다. MP가 0이어도 기존 공격 조건을 만족하면 실행한다. MP를 소모하는 스킬은 기존 Ability의 CheckCost/CommitAbility 경로를 사용하며, 기본 공격에 임의의 비용을 추가하지 않았다. MP API와 Debug F3/F4/F5 사용법은 Docs/UI_HUD.md를 따른다.
+
 `AMapleCharacter::InitializeAvatar`가 공격 프레임을 공유 UFlipbook 에셋으로 한 번 로딩하고 Attack 상태에 반복 재생 false로 등록한다.
 기본 공격 액션은 원본 AvatarCanvas의 기본 액션 목록에 있는 swingO1이다. 실제 WZ와 장비에 맞게 초기화의 마지막 인자를 지정할 수 있다.
 

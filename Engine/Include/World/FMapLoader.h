@@ -37,8 +37,7 @@ struct FMapLoadOptions
 
 // Map.wz의 배치와 발판을 월드의 맵 씬·액터·물리 월드에 연결하는 진입점.
 // WzTextureLoader(원시 캔버스 픽셀)와 WzMapLoader(맵 구조 데이터)를
-// 조합해 그리기 대상과 충돌체를 만든다. ULevel/UGameMode 같은 상위 레벨 관리 개념은
-// 아직 없으므로(Phase 15 미착수) World에 바로 스폰만 한다.
+// 조합해 그리기 대상과 충돌체를 만든다. 레벨의 맵 구성에서 이 로더를 사용한다.
 class FMapLoader
 {
 public:

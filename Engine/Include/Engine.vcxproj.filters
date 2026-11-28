@@ -118,6 +118,9 @@
     <Filter Include="06. World\02. Map">
       <UniqueIdentifier>{9B83FDA9-0032-5FC7-B8F1-3C1201902711}</UniqueIdentifier>
     </Filter>
+    <Filter Include="06. World\03. Level">
+      <UniqueIdentifier>{A743FCB4-AE87-48CE-AC94-1605427D7DA7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="07. Animation">
       <UniqueIdentifier>{c5d89ebf-30f5-40b6-9e88-91fd8095149e}</UniqueIdentifier>
     </Filter>
@@ -126,9 +129,6 @@
     </Filter>
     <Filter Include="07. Animation\02. StateMachine">
       <UniqueIdentifier>{1F76F82A-2188-58BF-A2D8-3F476B015EDB}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="07. Animation\03. Notify">
-      <UniqueIdentifier>{C50356B4-F410-5246-AD85-2AFAB6757739}</UniqueIdentifier>
     </Filter>
     <Filter Include="07. Animation\04. Spine">
       <UniqueIdentifier>{A9AD90AC-46D1-5B0A-992E-4D9EC492D5C8}</UniqueIdentifier>
@@ -204,6 +204,12 @@
     </Filter>
     <Filter Include="11. UI\06. Text">
       <UniqueIdentifier>{755E6791-F1A8-48B1-8D84-718F24AF2D64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="12. Resource">
+      <UniqueIdentifier>{20FCE348-11F0-464A-BE55-BF6F2D561503}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="07. Animation\03. Notify">
+      <UniqueIdentifier>{C50356B4-F410-5246-AD85-2AFAB6757739}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -381,6 +387,9 @@
     <ClCompile Include="World\FMapScene.cpp">
       <Filter>06. World\02. Map</Filter>
     </ClCompile>
+    <ClCompile Include="World\ULevel.cpp">
+      <Filter>06. World\03. Level</Filter>
+    </ClCompile>
     <ClCompile Include="Animation\UFlipbook.cpp">
       <Filter>07. Animation\01. Flipbook</Filter>
     </ClCompile>
@@ -485,6 +494,9 @@
     </ClCompile>
     <ClCompile Include="UI\WzUIBrushLoader.cpp">
       <Filter>11. UI\05. Loaders</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\FResourceManager.cpp">
+      <Filter>12. Resource</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -707,6 +719,9 @@
     <ClInclude Include="Render\WzTextureLoader.h">
       <Filter>05. Render\05. Loaders\01. Images</Filter>
     </ClInclude>
+    <ClInclude Include="Resource\FResourceManager.h">
+      <Filter>12. Resource</Filter>
+    </ClInclude>
     <ClInclude Include="Render\WzMapLoader.h">
       <Filter>05. Render\05. Loaders\02. Map</Filter>
     </ClInclude>
@@ -733,6 +748,9 @@
     </ClInclude>
     <ClInclude Include="World\FMapScene.h">
       <Filter>06. World\02. Map</Filter>
+    </ClInclude>
+    <ClInclude Include="World\ULevel.h">
+      <Filter>06. World\03. Level</Filter>
     </ClInclude>
     <ClInclude Include="Animation\UFlipbook.h">
       <Filter>07. Animation\01. Flipbook</Filter>

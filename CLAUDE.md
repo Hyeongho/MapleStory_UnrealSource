@@ -8,7 +8,7 @@ DirectX 11 기반 2D 엔진을 STL 없이 언리얼 엔진 아키텍처를 따�
 목표 게임: MapleStory 스타일 2D 플랫포머 RPG  
 포트폴리오 목적: 넥슨 MapleStory 팀 등 대형 스튜디오 지원
 
-## 현재 진행 상태 (2026-11-15)
+## 현재 진행 상태 (2026-11-22)
 
 현재는 Phase 10의 기본 이동·물리를 구현했고, **Phase 12 UI/HUD의 HP·MP 게이지와 텍스트 표시 소스 구현 후 사용자 검증 대기** 단계다. 이 문서는
 `codex/safety-debt-fixes`의 `CLAUDE.md`를 바탕으로 현재 작업 코드와 사용자 확인 내용을 반영했다.
@@ -56,20 +56,20 @@ Phase 11 이후의 순서는 유지하되, 실제 플레이에 필요한 최소 
   Canvas API 2 이상에서 링크된 WZ UI를 사용하며 구 DLL에서는 단색 HUD를 유지한다. 현재 DLL 소스는 API 3이다.
 - 4차 UI 검토 보완: 단색 모드의 HP·MP 슬롯을 각각 생성·검사하고 빨강/파랑으로 위아래 배치한다.
   WZ 전체 경계는 MP까지 포함한 네 부품의 합집합을 사용하며 가로 중앙의 기본 X 오프셋은 0이다.
-  사용자 main의 MP 출력 구성을 작업 브랜치에 반영했다. MP 실제 마나 값 연동은 아직 없고 표시용이다.
+  사용자 main의 MP 출력 구성을 작업 브랜치에 반영했다. 당시 MP는 표시용이었으며 실제 값 연결은 아래 후속 작업에서 구현했다.
   종료·인코딩 관련 추정은 수정 범위에 포함하지 않았다. 빌드·실행은 하지 않았다.
 - 최신 구조: UFlipbook 공유 에셋, Flipbook 컴포넌트의 직접 렌더링, 에셋 참조 기반 상태 전환.
 - UI 텍스트 소스 구현됨: UTextBlock / FSlateFontInfo / FUITextRenderer. DirectWrite와 Direct2D/WIC로
   흰색 글자를 텍스처에 만들고 기존 UI 큐로 출력한다. 문구·글꼴·정렬·줄바꿈·크기·배율이 바뀔 때만
   다시 생성하며, 색상·그림자·위치 변경은 기존 텍스처를 재사용한다. 장치 재초기화 시에는 다시 생성한다.
-  Game은 HP를 현재값 / 최대값으로 표시하며, MP는 실제 값이 연결되기 전까지 -- / --로 표시한다.
-  UpdateMana API는 준비했지만 실제 마나 속성·소모 규칙은 추가하지 않았다. 빌드·실행과 사용자 확인은 대기다.
+  Game은 HP·MP를 현재값 / 최대값으로 표시한다. 최대 MP가 0이거나 유효하지 않으면 -- / --로 표시한다.
+  빌드·실행과 전체 표시 경로의 사용자 확인은 별도로 구분한다.
 - 이미지 글꼴 소스 구현됨: UImageFont에 문자별 파일/WZ 이미지 또는 아틀라스 RECT를 등록하고
   UTextBlock::SetImageFont로 선택한다. 이미지는 에셋이 소유하고 문구 변경 시 배치만 갱신한다.
   정렬·배율·문자 단위 줄바꿈·문자 영역 자르기를 지원한다. 미등록 문자는 ? 이미지 또는 빈 폭이다.
   Game은 StatusBar3의 0~9와 역슬래시 이름의 구분자 이미지를 HP 숫자에 연결했다.
   DLL Canvas API 3은 특수 노드 이름과 이미지 링크 경로를 보존하며 API 2에서는 Windows 숫자로 대체한다.
-  실제 값이 없는 MP는 Windows 글꼴의 -- / --를 유지한다. 새 DLL 게시·교체와 사용자 확인은 대기다.
+  최대 MP가 0인 경우의 -- / --는 Windows 글꼴을 사용한다. 일반 파일·아틀라스 등 전체 경로의 사용자 확인은 별도다.
 - HUD 깜박임 조사 중: 사용자 영상 약 3.55초에서 HUD가 잠깐 흰색 사각형으로 덮이는 현상을 확인했다.
   제공 로그에 리소스 로딩 실패·HUD 숨김·빈 UI 프레임은 없다. 원인은 미확정이다.
   Debug의 표시 전환/UI 항목 로그에 이어 Direct3D InfoQueue의 경고·오류도 파일 로그에 연결했다.
@@ -79,6 +79,16 @@ Phase 11 이후의 순서는 유지하되, 실제 플레이에 필요한 최소 
   기존 충돌용 흰색 1픽셀 텍스처를 제거하고 빨강/초록·선 두께를 유지했다.
   FEngineInitParams::m_bDrawCollisionDebug=false로 Debug 충돌 표시만 제외해 비교할 수 있다.
   배치 공유가 실제 원인이었다고 확정하지 않았으며, 빌드·실행 없이 소스 구현 후 사용자 재현 확인 대기다.
+- 사용자 확인(2026-11-15): Debug 충돌 배치 분리 후 정상 동작하는 것 같다고 응답했다. 원인 규명과 모든 환경 검증까지 완료한 것으로 확대하지 않는다.
+- MP 연결 소스 구현됨(2026-11-22): AMapleCharacter에 기존 비용 효과와 같은 MP 속성을 추가했다.
+  기본값·최대값은 100이며 ConsumeMana/RestoreMana/ResetMana/SetMaxMana를 제공한다.
+  GameInstance가 초기화와 Tick에서 실제 MP를 HUD에 전달한다. 사용자 선택에 따라 Ctrl 기본 공격은 0 MP를 유지한다.
+  Ability의 CheckCost/CommitAbilityCost/CommitAbility와 ASC의 비용 사전 검사를 연결했다.
+  비용은 Instant·비주기·0 이하 Add 보정만 지원하며, 등록되지 않은 속성·유효하지 않은 값·잔량 부족은 차감 전에 거부한다.
+  같은 속성의 중복 비용과 여러 자원 비용을 먼저 검증하고, Base 및 Current 양쪽에서 지불 가능해야 한다.
+  실제 차감은 기존 Base 변경 → 활성 보정 재계산 경로를 사용하므로 보정 중 표시값의 변화량은 비용 숫자와 다를 수 있다.
+  Debug F3은 10 MP 소모, F4는 10 MP 회복, F5는 기본 MP를 최대값으로 초기화한다.
+  빌드·실행은 하지 않았으며 Test 프로젝트·생성된 GameEngine·main은 수정하지 않았다. 사용자 Game 확인 대기다.
 - 맵 VR 또는 지형 기반 대체 경계를 캐릭터 이동에도 적용한다. 카메라 줌·뷰포트와 독립적이다.
 - 이번 구조 변경과 이동 경계 수정은 소스 검토 상태이며 빌드·테스트는 실행하지 않았다.
 
@@ -975,7 +985,9 @@ Debug에서는 콘솔을 연결해 UE_LOG를 실시간 출력하며, 한글 출�
 - [ ] 사용자 Game 확인: Canvas API 3의 WZ 이미지 숫자, 일반 파일·아틀라스 글자 출력과 배치
 - [ ] 사용자 Game 확인: WZ/단색 HUD의 HP 숫자, F1/F2 갱신, 한글 글꼴·배율과 그림자 출력
 - [x] MP 게이지 출력과 HP·MP를 분리한 단색 대체 디자인
-- [ ] 실제 MP 수치 연동 / 경험치 바
+- [x] 실제 MP 속성·비용 검사·소모/회복과 HUD 연동
+- [ ] 사용자 Game 확인: F3/F4/F5의 MP 게이지·이미지 숫자와 부족 시 소모 거부, Ctrl 공격 0 MP 유지
+- [ ] 경험치 바
 - [ ] 퀵슬롯 (스킬바 F1~F8)
 - [ ] 인벤토리 창 (96칸 그리드) / 장비 창 / 스탯 창
 - [ ] 데미지 숫자 팝업 (크리티컬 노란색)
@@ -983,7 +995,7 @@ Debug에서는 콘솔을 연결해 UE_LOG를 실시간 출력하며, 한글 출�
 - [ ] NPC 대화 말풍선 / 채팅 창 / 퀘스트 트래커
 - [ ] 이름표 / 레벨 표시 (캐릭터 머리 위)
 
-현재는 HP·MP 게이지와 HP 숫자 표시, WZ 이미지 스킨과 단색 대체 경로가 있다. 실제 MP 값은 아직 연결하지 않았다.
+현재는 HP·MP 게이지와 실제 수치 표시, WZ 이미지 스킨과 단색 대체 경로가 있다. MP 소모는 기존 Ability 비용 처리와 같은 경로를 사용한다.
 UCanvas라는 직접 그리기 도구에 배치를 몰지 않고,
 UUserWidget과 UCanvasPanel/Slot으로 위젯 구성과 레이아웃을 나눴다. GC·Slate 런타임·Blueprint는 구현하지 않았다.
 완료 기준: 사용자 Game 실행에서 HP바 실시간 감소 확인. 현재는 소스 구현 상태이며 빌드·실행은 수행하지 않았다.
@@ -1060,9 +1072,10 @@ struct FModifierKeyState {
 
 ### Phase 14 — Resource Manager (4일)
 
-파일 위치: `Engine/Resource/`
+파일 위치: `Engine/Include/Resource/`
 
-- [ ] `FResourceManager.h / .cpp` — 경로 기반 로드 + 캐싱
+- [x] `FResourceManager.h / .cpp` — 최소 WZ Flipbook 로드·캐싱. 테스트 몬스터의 대기 모션에 적용했다.
+- [x] 사용자 Game 확인: 같은 WZ 모션으로 두 마리를 배치했을 때 첫 로드 1회와 캐시 히트 1회, 같은 에셋 주소를 확인했다.
 - [ ] `UTexture.h / .cpp` — DDS / PNG 지원
 - [ ] `UFont.h / .cpp` — 비트맵 폰트·한글 지원
 - [ ] `USoundWave.h / .cpp`
@@ -1071,7 +1084,8 @@ struct FModifierKeyState {
 ★ WZ 병행:
 - [ ] `FWzResourceProvider.h / .cpp` — WZ를 Resource Manager 소스로 등록
 
-완료 기준: 같은 텍스처 두 번 로드 시 캐시 히트 확인
+WZ 파일 경로·노드 경로·프레임 설정이 같은 요청은 에셋을 공유한다. 캐시는 약한 참조를 보관하며, 각 Flipbook 컴포넌트가 재생 상태와 에셋 참조를 관리한다.
+완료 기준: 같은 리소스를 두 번 요청했을 때 공용 캐시에서 재사용되는지 확인한다.
 
 ---
 
@@ -1085,14 +1099,17 @@ struct FModifierKeyState {
 - [x] `FMapLoader` / `FMapScene` — 실제 WZ 맵 표시, 발판·로프·사다리 등록과 맵 자원 정리
 - [x] Game의 `FMapLoadOptions` — oS/l0/l1/l2 경로 접두사 및 선택적 레이어/배치 번호로 오브젝트 제외
 - [x] 캐릭터 추적 카메라·맵 경계 제한 — 유효한 VR을 우선하고 없으면 발판·로프·사다리 범위로 보완
-- [ ] `ULevel.h / .cpp` / `UGameMode.h / .cpp` — 멀티 레벨 관리와 게임 규칙
+- [x] `ULevel.h / .cpp` — 월드당 활성 레벨 하나와 레벨에서 스폰한 액터의 수명 관리
+- [ ] 다중 레벨 관리 / `UGameMode.h / .cpp`와 게임 규칙
 - [ ] 포털 이동 / 데이터 기반 스폰 포인트 / 낙사 구역(사용자 요청으로 보류)
 - [x] Game 전용 캐릭터 클래스 분리 — AMapleCharacter가 아바타·애니메이션·체력·피격을 담당(소스 구현, 사용자 검증 대기)
-- [ ] 맵 구성·플레이어 스폰 규칙 분리 — 현재 UMapleGameInstance의 생성·설정 역할을 Level/GameMode 도입 시 이관
+- [x] `UMapleLevel.h / .cpp` — 시작 맵 경로, 오브젝트 제외 규칙, 플레이어 시작점과 몬스터 배치 분리
+- [ ] 사용자 Game 확인: 맵·카메라와 플레이어 시작 위치, 몬스터 캐시 로그, BGM·HUD 표시 및 정상 종료
 
 ★ WZ 병행:
 - [x] DLL의 Map.wz 구조·이미지 추출 → FMapLoader/FMapScene 연결
-- [ ] ULevel 기반 로딩·맵 전환으로 확장
+- [x] 시작 맵 로딩을 `UMapleLevel` 경로에 연결
+- [ ] 플레이 중 포털에 의한 맵 전환
 
 `UWorld::SpawnActor<T>()`는 Malloc+placement-new 방식으로 생성하고 BeginPlay를 전파한다.
 `FindActorById()`는 맵 액터 정리와 현재 매달린 영역 조회에 실제로 사용한다. 액터 ID는 생성 시 고유하게 부여한다.
@@ -1104,9 +1121,10 @@ MapRender2의 후면 배경 → 레이어별 Obj/Reactor/Tile/Life → Portal/Sk
 배경 반복/스크롤 규칙을 반영한다. 포털·리액터는 현재 배치·이미지 표시 범위이며 실제 동작은 후속이다.
 
 `UGameInstance`는 엔진 수명 훅이며 전역 싱글톤이나 Subsystem 프레임워크를 구현한 것은 아니다.
-Game의 `UMapleGameInstance`가 맵 선택·제외 규칙·플레이어 생성·시작 위치 설정을 맡는다.
+Game의 `UMapleGameInstance`는 시작 레벨을 선택하고 HUD·오디오를 연결한다. 맵 경로와 수동 배치는 `Game/Include/Level/UMapleLevel.cpp`에서 설정한다.
+`UWorld`는 종료 또는 레벨 로드 실패 시 해당 `ULevel`이 만든 액터를 정리하고, 이후 맵 씬과 카메라 경계를 정리한다. 로컬 플레이어 컨트롤러는 월드에 속한다.
 `AMapleCharacter`는 아바타 로딩·애니메이션 선택·체력·피격 규칙을 담당한다.
-맵 구성과 플레이어 생성·리스폰 규칙을 Level/GameMode로 분리하는 작업은 아직 구현하지 않았다.
+플레이 중 재스폰과 게임 규칙은 GameMode 단계에서 다룬다.
 
 선행 구현은 현재 플레이에 필요한 최소 범위다. Phase 15 완료 기준은 실제 WZ 맵의
 레벨 수명·맵 전환·스폰 처리를 구현하고 검증하는 것으로 갱신한다.

@@ -21,6 +21,8 @@ public:
     UAttributeSet* GetAttributeSet() const;
     float GetAttributeCurrentValue(const FName& Name) const;
     float GetAttributeBaseValue(const FName& Name) const;
+    // 기본값을 변경하고 활성 보정 효과를 반영한 현재값을 계산한다.
+    bool SetAttributeBaseValue(const FName& Name, float Value);
 
     bool HasTag(const FGameplayTag& Tag) const;
     bool HasParentTag(const FGameplayTag& Tag) const;
@@ -28,6 +30,10 @@ public:
     void RemoveLooseTag(const FGameplayTag& Tag);
 
     bool ApplyGameplayEffect(UGameplayEffect* pEffect);
+    // 비용은 즉시 적용하는 0 이하의 Add 보정만 허용한다. 검사는 속성을 변경하지 않는다.
+    bool CanApplyAttributeModifiers(const UGameplayEffect* pCostEffect) const;
+    // 모든 비용을 지불할 수 있을 때만 기존 즉시 효과 경로로 한 번 적용한다.
+    bool ApplyCostGameplayEffect(UGameplayEffect* pCostEffect);
     void RemoveEffectsWithTag(const FGameplayTag& Tag);
     void RemoveEffectsOfClass(UGameplayEffect* pEffect);
 

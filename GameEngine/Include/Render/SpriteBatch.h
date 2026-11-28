@@ -20,7 +20,11 @@ enum class EBlendMode : uint8
 {
 	NonPremultiplied = 0,
 	Additive = 1,
+	Multiply = 2,
+	Screen = 3,
 };
+
+class FWzSpineAnimation;
 
 class FSpriteBatch
 {
@@ -38,16 +42,28 @@ public:
 
 	void End();
 
+	// 스프라이트 배치 밖에서 호출한다. 같은 맵 큐의 정렬 위치에 Spine 삼각형을 그린다.
+	void DrawSpine(const FWzSpineAnimation& Animation, const FVector2D& Position, const FVector2D& Scale,
+		float RotationRadians, const FLinearColor& Tint, DirectX::FXMMATRIX Transform);
+
 	// 아직 Resource Manager(Phase 14)/WZ 텍스처 로딩이 없으므로,
 	// 파일 없이 코드로 직접 텍스처를 만들어 스프라이트 렌더링을 검증하기 위한 헬퍼.
 	static ID3D11ShaderResourceView* CreateSolidColorTexture(FDXDevice& Device, FColor Color, uint32 Width = 1, uint32 Height = 1);
 	static ID3D11ShaderResourceView* CreateCheckerboardTexture(FDXDevice& Device, uint32 Width, uint32 Height, uint32 CellSize, FColor ColorA, FColor ColorB);
 
 private:
+	ID3D11BlendState* GetBlendState(EBlendMode BlendMode) const;
+	bool InitializeSpine(FDXDevice& Device);
+
 	ID3D11DeviceContext* m_pContext = nullptr; // non-owning
 	DirectX::SpriteBatch* m_pSpriteBatch = nullptr;
 	DirectX::CommonStates* m_pCommonStates = nullptr;
 	bool m_bInBeginEnd = false;
+	DirectX::BasicEffect* m_pSpineEffect = nullptr;
+	DirectX::PrimitiveBatch<DirectX::VertexPositionColorTexture>* m_pSpineBatch = nullptr;
+	ID3D11InputLayout* m_pSpineInputLayout = nullptr;
+	ID3D11BlendState* m_pMultiplyBlend = nullptr;
+	ID3D11BlendState* m_pScreenBlend = nullptr;
 };
 
 

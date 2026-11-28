@@ -2,7 +2,7 @@
 
 Engine은 UI 공통 기능과 렌더링을, Game은 HUD의 디자인과 게임 값 연결을 담당한다. 현재 Game은 제공된 StatusBar3의 배경·HP·MP 채움·프레임을 WZ에서 로딩해 화면 하단의 가로 중앙에 배치한다. 로딩할 수 없으면 같은 하단 여백에 단색 HP·MP바로 대체한다.
 
-2026-11-15 소스 구현 상태이며 빌드·실행은 수행하지 않았다. 기존 브랜치에서 진행하고 Test 프로젝트와 생성된 GameEngine 파일은 수정하지 않았다.
+2026-11-22 소스 구현 상태이며 이번 작업의 빌드·실행은 수행하지 않았다. 기존 브랜치에서 진행하고 Test 프로젝트와 생성된 GameEngine 파일은 수정하지 않았다.
 
 ## 구성과 수명
 
@@ -18,7 +18,7 @@ Engine은 UI 공통 기능과 렌더링을, Game은 HUD의 디자인과 게임 �
 - `FSlateBrush`: 텍스처 참조와 색상. 텍스처가 없으면 엔진의 공통 흰색 1픽셀에 색상을 적용한다.
 - `FWzUIBrushLoader`: WZ Canvas를 브러시로 로딩하고 원본 origin·delay를 전달한다.
 - `FUIViewport`: 엔진이 소유하는 UI 루트 목록·공통 텍스처·화면 배율.
-- `UMapleHUD`: Game의 HP·MP바와 HP 숫자 구성. MP는 현재 표시용이며 실제 마나 값은 아직 연결하지 않았다.
+- `UMapleHUD`: Game의 HP·MP바와 숫자 구성. GameInstance가 캐릭터의 실제 Health·MP와 최대값을 전달한다.
 
 언리얼의 [Canvas 슬롯](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/UMG/UCanvasPanelSlot)에 있는 앵커·정렬·오프셋·ZOrder 역할을 참고했다. 현재는 UObject 위젯을 기존 DX11 렌더 큐로 직접 그리며, 실제 UMG의 UPanelWidget/UPanelSlot·Slate·GC·Blueprint 전체 계층을 구현한 것은 아니다. 직접 그리기 도구인 UCanvas에 HUD 구성을 모으지 않고 UserWidget과 CanvasPanel/Slot을 구분했다.
 
@@ -29,9 +29,9 @@ Engine은 UI 공통 기능과 렌더링을, Game은 HUD의 디자인과 게임 �
 ## 체력과 렌더링 흐름
 
 ```text
-입력과 World Tick → 실제 Health 변경
+입력과 World Tick → 실제 Health / MP 변경
   → UMapleGameInstance::Tick
-  → UMapleHUD::UpdateHealth(Health, MaxHealth)
+  → UMapleHUD::UpdateHealth(Health, MaxHealth) / UpdateMana(Mana, MaxMana)
   → UProgressBar::SetPercent / UTextBlock::SetText
 
 UEngine::Render
@@ -77,7 +77,50 @@ Canvas는 화면 루트에 연결되어 있어야 한다. 세로 정렬은 중�
 
 Game의 `UMapleHUD::CreateGaugeText()`에서 Windows 기본 글꼴(12 UI 단위, 굵은 Segoe UI), 색상, 그림자를 바꿀 수 있다. WZ에서는 각 게이지의 원점과 폭에 맞추고 프레임보다 앞(ZOrder 4)에 숫자를 배치한다. 글자 행이 잘리지 않도록 텍스트 영역 높이는 최소 20이며 게이지 중앙을 유지한다. 단색 모드도 게이지와 같은 앵커·오프셋을 사용한다. WZ 스킨을 다시 구성해도 기존 수치와 비율을 복사한다.
 
-MP는 아직 실제 마나 속성이 없으므로 `-- / --`로 표시하며 기존 게이지 기본 채움 100%를 유지한다. 마나 시스템이 준비되면 Game에서 `HUD.UpdateMana(CurrentMana, MaxMana)`를 호출한다. 이 API는 비율과 숫자를 함께 갱신하며 마나 소모나 회복을 직접 구현하지 않는다. 현재는 GameInstance에서 이 함수를 호출하지 않는다.
+MP는 캐릭터의 실제 속성을 사용한다. GameInstance가 초기화 직후와 물리 갱신 뒤 `HUD.UpdateMana(CurrentMana, MaxMana)`를 호출한다. 기본 MP와 최대 MP는 100이므로 처음에는 `100 / 100`이며, 최대 MP가 0이거나 유효하지 않으면 빈 게이지와 `-- / --`를 표시한다. HUD는 값을 표시하며 소모·회복 계산은 Game 캐릭터와 AbilitySystem이 담당한다.
+
+### MP 속성과 Ability 비용
+
+캐릭터는 기존 비용 효과의 이름과 같은 `FName(L"MP")`를 Health와 같은 UAttributeSet에 등록한다. 최대 MP는 기존 최대 체력처럼 Game 멤버 `m_MaxMana`로 관리하고 속성의 상한에 반영한다. 별도의 `MaxMana` GameplayAttribute나 자동 마나 재생은 이번 작업에 추가하지 않았다.
+
+```cpp
+Character->SetMaxMana(150.0f); // 기존 Base MP를 유지하며 새 범위로 보정한다.
+Character->ResetMana();       // Base MP를 최대값으로 초기화하고 활성 보정을 재적용한다.
+const bool bPaid = Character->ConsumeMana(20.0f);
+const float Restored = Character->RestoreMana(10.0f); // 실제 Current 증가량
+```
+
+`ConsumeMana`는 유한한 0 이상의 값을 받는다. 0은 성공으로 반환하며 값을 바꾸지 않는다. 양수는 MP의 음수 Add 즉시 효과를 만들어 `UAbilitySystemComponent::ApplyCostGameplayEffect()`에 전달한다. `RestoreMana`는 양수의 즉시 효과로 Base를 회복하고 실제 Current 증가량을 반환한다. 부족한 MP를 부분 차감하지 않으며 음수·NaN·무한대 입력은 거부한다. 기본 Ctrl 공격은 사용자 선택에 따라 계속 0 MP이며, 공격 애니메이션에 소모를 추가하지 않았다.
+
+Ability의 흐름은 다음과 같다.
+
+```text
+CanActivate → 태그 조건 + CheckCost (검사만 수행)
+ActivateAbility → CommitAbility
+  → 태그·비용 재검사 → CommitAbilityCost → ApplyCostGameplayEffect
+  → 비용 지불 성공 후 쿨다운 효과 적용
+```
+
+`CheckCost`와 `CommitAbility`의 역할은 [언리얼의 Ability 실행 흐름](https://dev.epicgames.com/documentation/unreal-engine/using-gameplay-abilities-in-unreal-engine?lang=en-US)을 참고한 최소 구조다. 파생 스킬이 ActivateAbility를 재정의하면 실제 모션·투사체·효과를 시작하기 전에 `CommitAbility(ASC)`가 true인지 확인한다. 기본 ActivateAbility도 CommitAbility를 호출하므로 파생 코드에서 기본 구현 호출과 별도 Commit을 중복 실행하면 안 된다. 스킬 비용을 Commit한 뒤 같은 비용을 ConsumeMana로 다시 차감하지 않는다.
+
+비용 효과는 **Instant, Period=0, 유한한 0 이하 Add 보정**으로 한정한다. 비용 없는 Ability는 `m_pCostEffect=nullptr`로 둔다. Multiply·Override·양수·지속/주기 효과는 자원 차감 비용으로 거부한다. 해당 보정들은 기존 일반 GameplayEffect 경로에서는 그대로 사용할 수 있다. CostEffect의 필수·차단 대상 태그도 검사한다.
+
+검사는 속성 사본에 수행하며 동일 속성의 중복 보정은 누적한다. 여러 자원 중 하나라도 부족하거나 속성이 등록돼 있지 않으면 아무 속성도 변경하지 않는다. Game 스레드에서 사전 검사 직후에 기존 즉시 효과 경로로 한 번 적용한다. 직접 ApplyGameplayEffect에 음수 효과를 전달하면 비용 사전 검사를 거치지 않으므로 자원 지불에는 비용 API를 사용한다.
+
+현재 속성 구현은 Base와 Current 모두 하한으로 Clamp한다. 따라서 비용 지불은 **Base·Current 양쪽에 잔량이 충분할 때만** 허용한다. Base가 5이고 버프로 Current가 25여도 Base 비용 10은 거부한다. 이는 Base 하한 때문에 비용 일부만 차감되는 것을 방지하기 위한 현재 엔진의 정책이다. 실제 차감은 Health와 같은 Base 변경 → 활성 보정 재계산을 사용한다. 예를 들어 Base MP 20에 Multiply -0.5가 있어 Current가 10일 때 비용 10을 지불하면 Base 10 / Current 5가 된다. 숫자 비용은 Base 단위이며 표시값 감소량과 항상 같지는 않다.
+
+즉시 CostEffect는 활성 효과 목록에 보관하지 않는다. 지속 효과·등록한 Ability 등 기존의 비소유 포인터는 소유자가 수명을 유지해야 한다. MP 숫자 변경은 기존 이미지 글꼴의 문자 배치만 갱신하며 WZ를 다시 로딩하지 않는다.
+
+Debug 입력은 실제 게임 클라이언트에서 확인하도록 등록했다. Release에는 이 매핑과 콜백이 없다.
+
+| 키 | 동작 |
+| --- | --- |
+| F1 / F2 | 기존 피해 10 / 체력 초기화 |
+| F3 | 10 MP 전액 소모 시도, 성공 여부와 현재 MP 로그 |
+| F4 | Base MP 10 회복, 실제 Current 증가량 로그 |
+| F5 | Base MP를 최대값으로 초기화하고 활성 보정 재계산 |
+
+기본 설정에서 F3으로 100 → 90 → … → 0이 되고, 0에서 추가 F3은 `success=0`이며 값이 유지돼야 한다. F4는 10 회복, F5는 100으로 초기화한다. MP 0에서도 Ctrl 기본 공격이 실행되고 F1/F2로 MP가 바뀌지 않는지 확인한다. `SetMaxMana(0)`에서는 0 이하로 내려가지 않고 HUD는 `-- / --`이며, 최대 MP를 다시 올릴 때 Current를 Base로 재사용하지 않아야 한다. 활성 보정·중복 비용·여러 자원 비용은 위 정책에 맞는지 사용자 측에서 별도로 확인한다. 이번 작업에서 빌드·실행이나 Test 프로젝트 변경은 하지 않았다.
 
 ## 문자 이미지로 텍스트 표시
 
@@ -128,7 +171,7 @@ ImageFont->SetLineHeight(12.0f);
 
 **WZ HUD의 이미지 숫자는 Canvas API 3인 새 WzNativeLib.dll을 게시·교체해야 한다.** DLL이 2이면 기존 WZ 게이지는 유지하고 숫자는 Windows 글꼴로 표시한다. 숫자나 구분자 하나라도 로딩에 실패하면 숫자 전체를 Windows 글꼴로 대체한다. `[UIImageFont] HUD digits loaded` 로그로 로딩 여부를 확인한다. `MAPLE_HUD_NUMBER_FOLDER = nullptr`로 설정하면 Windows 숫자만 사용한다. 일반 파일·아틀라스 이미지 글꼴에는 DLL 변경이 필요 없다.
 
-HP와 값이 연결된 MP는 같은 이미지 글꼴을 공유한다. 실제 값이 없는 MP의 `-- / --`는 Windows 글꼴을 유지하므로 없는 하이픈 이미지 때문에 글자가 사라지지 않는다. 원본 WZ 숫자에는 별도 그림자를 겹치지 않는다. 장치를 새로 만드는 경우에는 다른 이미지 자원과 마찬가지로 Game에서 이미지 글꼴도 다시 로딩한다.
+HP와 MP는 같은 이미지 글꼴을 공유한다. 최대 MP가 0이거나 유효하지 않을 때의 `-- / --`는 Windows 글꼴을 사용하므로 없는 하이픈 이미지 때문에 글자가 사라지지 않는다. 원본 WZ 숫자에는 별도 그림자를 겹치지 않는다. 장치를 새로 만드는 경우에는 다른 이미지 자원과 마찬가지로 Game에서 이미지 글꼴도 다시 로딩한다.
 
 ## StatusBar3 WZ 스킨
 
@@ -158,7 +201,7 @@ static const char* MAPLE_HUD_FRAME_NODE = R"(UI\StatusBar3.img\mainBar\status\la
 
 `MAPLE_USE_WZ_HUD = false`는 단색 HP·MP 디자인이다. `FMapleHUDWzStyle`은 Game 타입이며 경로·하단 위치·ZOrder를 설정한다. 기본 ZOrder 0/2/3은 제공된 XML에서 확인한 값이며 일반 WZ 이미지의 Z를 자동 조회하는 기능은 아니다. X 기본 오프셋은 0이고 하단 여백은 24 UI 단위다.
 
-`UMapleHUD::InitializeFromWz()`는 이미지들을 원본 크기로 만들고 `-origin` 위치에 겹친다. 배경·HP·MP·프레임 네 이미지의 합집합으로 크기를 계산하므로 MP가 다른 부품 밖으로 돌출되어도 중앙과 하단 여백에 포함된다. 게이지 배경은 투명하고 프레임은 게이지 앞에 그린다. HP는 실제 체력 비율에 따라 자르고, MP는 현재 표시용 기본값 100%를 사용한다. 이 작업은 StatusBar3 전체 UI나 실제 마나 시스템을 구현하지 않는다.
+`UMapleHUD::InitializeFromWz()`는 이미지들을 원본 크기로 만들고 `-origin` 위치에 겹친다. 배경·HP·MP·프레임 네 이미지의 합집합으로 크기를 계산하므로 MP가 다른 부품 밖으로 돌출되어도 중앙과 하단 여백에 포함된다. 게이지 배경은 투명하고 프레임은 게이지 앞에 그린다. HP와 MP는 캐릭터의 실제 현재값/최대값 비율에 따라 자른다. StatusBar3 전체 UI를 구현한 것은 아니다.
 
 ## 일반 WZ UI 이미지
 
@@ -231,10 +274,10 @@ if (pTexture)
 
 - Engine을 빌드해 기존 배포 헤더·라이브러리를 갱신한 뒤 Game을 빌드한다. `.vcxproj`와 `.filters`도 함께 반영해야 새 UI cpp가 링크된다.
 - 새 DLL 게시·교체 후 `[UIWz] loaded` 로그의 실제 이미지 크기와 원점을 확인한다. 구 DLL이나 링크 대상 누락은 단색 모드로 대체되는지 확인한다.
-- `MAPLE_USE_WZ_HUD = false`로 위쪽 빨간 HP·아래쪽 파란 MP가 겹치지 않는지 확인한다. F1/F2는 빨간 HP만 갱신하며 현재 MP 표시값은 유지한다.
+- `MAPLE_USE_WZ_HUD = false`로 위쪽 빨간 HP·아래쪽 파란 MP가 겹치지 않는지 확인한다. F1/F2는 HP, F3/F4/F5는 MP만 변경해야 한다.
 - MP 이미지가 다른 부품보다 넓거나 아래로 돌출되는 스킨에서도 네 부품 전체가 중앙 배치와 하단 여백 계산에 포함되는지 확인한다.
 - Debug 실행 시 F1로 피해를 주면 붉은 HP바가 줄어들고 F2로 초기화하면 다시 채워지는지 확인한다. 무적 시간 동안 추가 피해 입력은 기존 규칙대로 무시된다.
-- WZ와 단색 모드에서 HP 숫자가 게이지와 함께 갱신되고 MP는 `-- / --`로 남는지 확인한다. 0 HP도 `0 / 최대값`으로 표시되어야 한다.
+- WZ와 단색 모드에서 HP·MP 숫자가 각 게이지와 함께 갱신되는지 확인한다. 현재값이 0이어도 최대값이 양수면 `0 / 최대값`으로 표시되어야 한다.
 - 위 텍스트 예제로 한글 글꼴, 정렬, 그림자와 UI 배율을 확인한다. 글꼴 초기화 오류는 `[UIText]` 로그에 표시된다.
 - API 3 DLL에서 `[UIImageFont] HUD digits loaded` 로그와 HP 숫자의 원본 이미지 출력을 확인한다. F1/F2로 숫자가 바뀌어도 숫자 로딩 로그가 반복되지 않아야 한다.
 - 일반 파일·아틀라스 예제로 같은 글자의 반복, 가변 폭, 이미지 배율, 좌/중앙/우 정렬과 슬롯 경계 자르기를 확인한다. 등록하지 않은 문자의 `?` 대체 또는 빈 폭도 확인한다.
@@ -275,4 +318,6 @@ Params.m_bDrawCollisionDebug = false;
 
 분리한 충돌 표시를 켠 상태에서 재현 여부를 먼저 확인하고, 계속 발생하면 false로 바꿔 충돌 패스 자체를 제외해 비교한다. 이 코드는 Codex 기존 브랜치에만 반영했고 main·Test·생성된 GameEngine에는 쓰지 않았다. 빌드·실행은 하지 않았으며 실제 해결 여부는 사용자 확인 대기다.
 
-현재는 최소 HP·MP 표시와 텍스트·HP 숫자까지 소스에 구현했다. 실제 마나 수치 연동·경험치·마우스 히트 테스트·버튼·인벤토리와 UI 클리핑/자동 크기는 후속 작업이다. Hidden과 Collapsed는 현재 절대 배치 Canvas에서 모두 그리지 않으며 흐름 레이아웃의 공간 예약 차이는 아직 없다.
+이후 사용자(2026-11-15)는 분리 변경 후 정상 작동하는 것 같다고 응답했다. 장기 재현이나 모든 환경 확인까지 완료한 것으로 확대하지 않는다.
+
+현재는 실제 HP·MP 게이지·숫자와 MP 비용·소모/회복을 소스에 구현했다. 경험치·마우스 히트 테스트·버튼·인벤토리와 UI 클리핑/자동 크기는 후속 작업이다. Hidden과 Collapsed는 현재 절대 배치 Canvas에서 모두 그리지 않으며 흐름 레이아웃의 공간 예약 차이는 아직 없다.

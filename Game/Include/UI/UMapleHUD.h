@@ -40,7 +40,7 @@ public:
 	bool Initialize();
 	bool InitializeFromWz(FDXDevice& Device, const char* WzPath, const FMapleHUDWzStyle& Style);
 	void UpdateHealth(float Health, float MaxHealth);
-	// 실제 마나 속성이 준비되면 Game에서 현재값과 최대값을 전달한다.
+	// Game 캐릭터의 현재 마나와 최대 마나를 전달한다.
 	void UpdateMana(float Mana, float MaxMana);
 
 private:

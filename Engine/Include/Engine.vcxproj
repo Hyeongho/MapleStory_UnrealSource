@@ -279,11 +279,13 @@
     <ClInclude Include="Render\WzMapLoader.h" />
     <ClInclude Include="Render\WzSpineAnimation.h" />
     <ClInclude Include="Render\WzTextureLoader.h" />
+    <ClInclude Include="Resource\FResourceManager.h" />
     <ClInclude Include="Timer\FTimerDelegate.h" />
     <ClInclude Include="Timer\FTimerHandle.h" />
     <ClInclude Include="Timer\FTimerManager.h" />
     <ClInclude Include="World\FMapLoader.h" />
     <ClInclude Include="World\FMapScene.h" />
+    <ClInclude Include="World\ULevel.h" />
     <ClInclude Include="World\UWorld.h" />
     <ClInclude Include="UGameInstance.h" />
   </ItemGroup>
@@ -379,9 +381,11 @@
     <ClCompile Include="Render\WzSpineAnimation.cpp" />
     <ClCompile Include="Render\WzTextureLoader.cpp" />
     <ClCompile Include="Render\TextureLoader.cpp" />
+    <ClCompile Include="Resource\FResourceManager.cpp" />
     <ClCompile Include="Timer\FTimerManager.cpp" />
     <ClCompile Include="World\FMapLoader.cpp" />
     <ClCompile Include="World\FMapScene.cpp" />
+    <ClCompile Include="World\ULevel.cpp" />
     <ClCompile Include="World\UWorld.cpp" />
     <ClCompile Include="UGameInstance.cpp" />
   </ItemGroup>

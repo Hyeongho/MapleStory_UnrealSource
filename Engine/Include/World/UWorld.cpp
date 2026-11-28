@@ -1,9 +1,12 @@
 ﻿#include "EnginePCH.h"
 #include "World/UWorld.h"
 #include "World/FMapScene.h"
+#include "World/ULevel.h"
+#include "Engine.h"
 #include "Object/ACharacter.h"
 #include "Object/APlayerController.h"
 #include "Physics/URigidbody.h"
+#include "Render/FCamera2D.h"
 
 UWorld* GWorld = nullptr;
 
@@ -13,7 +16,8 @@ UWorld::UWorld() : m_PhysicsWorld(*this)
 
 UWorld::~UWorld()
 {
-	// 맵 액터와 배경·타일 자원을 정리한 뒤 나머지 액터를 해제한다.
+	// 레벨을 내린 뒤 독립적으로 로드한 맵이나 남아 있는 월드 액터를 정리한다.
+	UnloadLevel();
 	DestroyMapScene();
 
 	// 아직 DestroyActor()로 정리되지 않은 액터가 남아있으면 여기서 전부
@@ -100,6 +104,52 @@ AActor* UWorld::FindActorById(uint32 ActorId) const
 	}
 
 	return nullptr;
+}
+
+bool UWorld::LoadLevel(UEngine& Engine, const TSharedPtr<ULevel>& Level)
+{
+	if (m_bChangingLevel || m_ActiveLevel || m_pMapScene || !Level || Level->m_pEngine
+		|| !Engine.IsInitialized() || &Engine.GetWorld() != this)
+	{
+		return false;
+	}
+
+	m_bChangingLevel = true;
+	m_ActiveLevel = Level;
+	m_ActiveLevel->m_pEngine = &Engine;
+	const bool bLoaded = m_ActiveLevel->OnLoad(Engine);
+	m_bChangingLevel = false;
+	if (!bLoaded)
+	{
+		UnloadLevel();
+	}
+	return bLoaded;
+}
+
+void UWorld::UnloadLevel()
+{
+	if (m_bChangingLevel || !m_ActiveLevel)
+	{
+		return;
+	}
+
+	m_bChangingLevel = true;
+	m_ActiveLevel->DestroyLevelActors();
+	DestroyMapScene();
+	m_ActiveLevel->m_pEngine->GetCamera().ClearWorldBounds();
+	m_ActiveLevel->m_pEngine = nullptr;
+	m_ActiveLevel.Reset();
+	m_bChangingLevel = false;
+}
+
+ULevel* UWorld::GetActiveLevel()
+{
+	return m_ActiveLevel.Get();
+}
+
+const ULevel* UWorld::GetActiveLevel() const
+{
+	return m_ActiveLevel.Get();
 }
 
 FMapScene& UWorld::CreateMapScene()

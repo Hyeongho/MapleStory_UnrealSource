@@ -5,7 +5,7 @@
 
 class UMapleHUD;
 
-// 맵과 플레이어 캐릭터의 초기화 등 MapleStory 전용 설정을 담당한다.
+// 시작 레벨 선택과 게임의 HUD·오디오 연결을 담당한다.
 class UMapleGameInstance : public UGameInstance
 {
 	DECLARE_CLASS(UMapleGameInstance, UGameInstance)
@@ -25,11 +25,9 @@ protected:
 	// 게임별 키 설정과 동작 바인딩을 담당하는 컨트롤러를 생성한다.
 	virtual APlayerController* CreatePlayerController(UWorld& World) override;
 
-	// 게임 캐릭터의 생성과 맵 시작 위치 설정
-	void InitPlayer();
 	// 파일 경로와 볼륨 같은 오디오 사용 정책은 게임에서 설정한다.
-	void InitAudio();
-	void InitHUD();
+	void InitAudio(const char* pWzPath, const char* pMapPath);
+	void InitHUD(const char* pWzPath);
 
 private:
 	TSharedPtr<UMapleHUD> m_HUD;
